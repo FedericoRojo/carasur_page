@@ -11,7 +11,7 @@ export function AreaPresets({ presets, selectedArea, onSelect }: AreaPresetsProp
   return (
     <div>
       <p className="text-xs text-on-surface-variant mb-3 font-medium">O seleccioná una medida predeterminada:</p>
-      <div className="flex flex-wrap justify-center gap-2">
+      <div className="flex flex-wrap justify-center gap-2 lg:grid lg:grid-cols-5">
         {presets.map((area) => (
           <AreaPill key={area} area={area} selected={area === selectedArea} onClick={() => onSelect(area)} />
         ))}

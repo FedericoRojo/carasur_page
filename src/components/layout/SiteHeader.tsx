@@ -4,9 +4,9 @@ import { BrandLogo } from "./BrandLogo";
 export function SiteHeader() {
   return (
     <nav className="bg-background fixed top-0 w-full z-50 border-b border-outline-variant/60 transition-all duration-300 print:hidden">
-      <div className="flex justify-between items-center h-20 max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
+      <div className="flex justify-between items-center h-16 max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
         <a href="#" className="hover:opacity-80 transition-opacity">
-          <BrandLogo className="h-16" priority />
+          <BrandLogo className="h-12" priority />
         </a>
         <a
           href={whatsappLink()}

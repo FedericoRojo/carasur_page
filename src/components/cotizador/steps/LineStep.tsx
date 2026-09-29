@@ -14,10 +14,9 @@ export function LineStep() {
         as="h1"
         eyebrow="Paso 1 de 4"
         title="Elegí tu Línea de Diseño"
-        description="Cada línea de Cara Sur está concebida con estándares constructivos premium y diferentes niveles de equipamiento de base."
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:flex-1">
         {catalog.lines.map((line) => (
           <LineCard
             key={line.id}

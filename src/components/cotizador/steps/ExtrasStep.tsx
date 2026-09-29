@@ -10,13 +10,9 @@ export function ExtrasStep() {
 
   return (
     <>
-      <SectionHeader
-        eyebrow="Paso 4 de 4"
-        title="Equipamiento y Espacios Exteriores"
-        description="Agregá funcionalidad, diseño biofílico y confort exterior o térmico a tu módulo."
-      />
+      <SectionHeader eyebrow="Paso 4 de 4" title="Equipamiento y Espacios Exteriores" />
 
-      <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {catalog.extras.map((extra) => (
           <ExtraCard
             key={extra.id}

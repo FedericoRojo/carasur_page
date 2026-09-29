@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
         />
       </head>
-      <body className="bg-background text-on-background font-body-md antialiased pt-20 print:pt-0">
+      <body className="bg-background text-on-background font-body-md antialiased pt-16 print:pt-0">
         <SiteHeader />
         {children}
         <SiteFooter />

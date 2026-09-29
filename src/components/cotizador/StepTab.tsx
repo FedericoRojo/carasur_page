@@ -27,6 +27,7 @@ export function StepTab({ number, label, status, onClick }: StepTabProps) {
       type="button"
       onClick={onClick}
       aria-current={status === "active" ? "step" : undefined}
+      aria-label={`Paso ${number}: ${label}`}
       className={cn(
         "flex items-center gap-2.5 pb-1 border-b-2 text-xs sm:text-sm whitespace-nowrap transition-colors",
         TAB_CLASSES[status],
@@ -37,7 +38,7 @@ export function StepTab({ number, label, status, onClick }: StepTabProps) {
       >
         {number}
       </span>
-      <span>{label}</span>
+      <span className="hidden sm:inline">{label}</span>
     </button>
   );
 }

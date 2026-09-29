@@ -22,17 +22,17 @@ export function OptionCard({ option, included, selected, onSelect }: OptionCardP
       aria-checked={selected}
       onClick={onSelect}
       className={cn(
-        "group text-left bg-surface-container-lowest rounded-xl p-5 cursor-pointer hover:border-primary transition-all flex flex-col",
+        "group text-left bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:border-primary transition-all flex flex-col",
         selected ? "border-2 border-primary ring-2 ring-primary" : "border border-outline-variant/60",
       )}
     >
       {option.photo && (
-        <div className="relative h-40 rounded-lg overflow-hidden mb-4 bg-surface-container">
+        <div className="relative h-24 rounded-lg overflow-hidden mb-3 bg-surface-container">
           <Image
             src={option.photo}
             alt={option.title}
             fill
-            sizes="(min-width: 640px) 50vw, 100vw"
+            sizes="(min-width: 1280px) 576px, (min-width: 640px) 50vw, 100vw"
             className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         </div>

@@ -22,16 +22,16 @@ export function PendingItemsBox({ number, items }: PendingItemsBoxProps) {
           Sin impacto numérico inmediato
         </span>
       </div>
-      <p className="text-xs text-on-surface-variant">
-        Estas opciones requieren memoria técnica específica y se computarán formalmente en tu propuesta comercial:
-      </p>
 
       {items.length === 0 ? (
         <EmptyNote>Ningún componente pendiente de presupuestación especial.</EmptyNote>
       ) : (
-        <ul className="space-y-1.5 text-xs">
+        <ul className="space-y-2 text-xs">
           {items.map(({ option }) => (
-            <li key={option.id} className="flex justify-between items-center gap-4 py-1 border-b border-outline-variant/20">
+            <li
+              key={option.id}
+              className="flex justify-between items-center gap-4 px-3.5 py-3 bg-surface-container-lowest border border-outline-variant/50 rounded-lg"
+            >
               <span className="text-ink font-medium flex items-center gap-1.5">
                 <Icon name="pending" className="text-sm text-secondary" />
                 {option.title}

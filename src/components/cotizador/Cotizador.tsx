@@ -2,10 +2,8 @@
 
 import type { ComponentType } from "react";
 
-import { LAST_STEP } from "@/lib/cotizador/steps";
 import type { Catalog, StepNumber } from "@/lib/cotizador/types";
 import { CotizadorProvider, useCotizador } from "./CotizadorContext";
-import { ConfigSidebar } from "./sidebar/ConfigSidebar";
 import { StepFooter } from "./StepFooter";
 import { StepTabs } from "./StepTabs";
 import { DimensionsStep } from "./steps/DimensionsStep";
@@ -25,13 +23,14 @@ const STEP_COMPONENTS: Record<StepNumber, ComponentType> = {
 export function Cotizador({ catalog }: { catalog: Catalog }) {
   return (
     <CotizadorProvider catalog={catalog}>
-      <StepTabs />
-      <main className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-10">
-        <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start">
+      {/* Alto mínimo = pantalla menos el header fijo (4rem, el `pt-16` del body): la barra inferior queda siempre abajo. */}
+      <div className="flex flex-col min-h-[calc(100dvh-4rem)]">
+        <StepTabs />
+        <main className="flex-1 w-full flex flex-col max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-6">
           <ActiveStep />
-          <ConfigSidebar />
-        </div>
-      </main>
+        </main>
+        <StepFooter />
+      </div>
     </CotizadorProvider>
   );
 }
@@ -39,12 +38,10 @@ export function Cotizador({ catalog }: { catalog: Catalog }) {
 function ActiveStep() {
   const { state } = useCotizador();
   const StepContent = STEP_COMPONENTS[state.step];
-  const hasFooter = state.step !== LAST_STEP;
 
   return (
-    <div className="flex-1 w-full min-w-0 space-y-8">
+    <div className="flex-1 w-full flex flex-col gap-6">
       <StepContent />
-      {hasFooter && <StepFooter />}
     </div>
   );
 }

@@ -23,7 +23,11 @@ export function FeatureGroup({ feature, options, selectedOptionId, onSelect }: F
         <p className="text-xs text-on-surface-variant mt-0.5">{characteristic.description}</p>
       </div>
 
-      <div role="radiogroup" aria-labelledby={headingId} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div
+        role="radiogroup"
+        aria-labelledby={headingId}
+        className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-6"
+      >
         {options.map((option) => (
           <OptionCard
             key={option.id}

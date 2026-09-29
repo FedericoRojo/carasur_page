@@ -2,7 +2,6 @@
 
 import { Card } from "@/components/ui/Card";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { formatArea } from "@/lib/cotizador/format";
 import { formatBasePrice, getBaseCalculationLabel } from "@/lib/cotizador/quote-texts";
 import { getAreaPresets } from "@/lib/cotizador/selectors";
 import { useCotizador } from "../CotizadorContext";
@@ -11,30 +10,28 @@ import { AreaPresets } from "./AreaPresets";
 
 export function DimensionsStep() {
   const { catalog, state, quote, actions } = useCotizador();
-  const { minValue, increment } = catalog.surfaceConfig;
 
   return (
     <>
-      <SectionHeader
-        eyebrow="Paso 2 de 4"
-        title="Superficie y Dimensiones"
-        description={`Elegí o escribí los metros cuadrados cubiertos de tu módulo. Sistema modular flexible en pasos de ${formatArea(increment)} (mínimo ${formatArea(minValue)}).`}
-      />
+      <SectionHeader eyebrow="Paso 2 de 4" title="Superficie y Dimensiones" />
 
-      <Card className="p-8 text-center space-y-6">
-        <span className="text-xs uppercase font-label-caps tracking-widest text-on-surface-variant block">
-          Superficie Cubierta Proyectada
-        </span>
+      <Card className="p-6 text-center space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 items-center">
+          <div className="space-y-6">
+            <span className="text-xs uppercase font-label-caps tracking-widest text-on-surface-variant block">
+              Superficie Cubierta Proyectada
+            </span>
+            <AreaInput area={state.area} config={catalog.surfaceConfig} onChange={actions.setArea} />
+          </div>
 
-        <AreaInput area={state.area} config={catalog.surfaceConfig} onChange={actions.setArea} />
+          <AreaPresets
+            presets={getAreaPresets(catalog.surfaceConfig)}
+            selectedArea={state.area}
+            onSelect={actions.setArea}
+          />
+        </div>
 
-        <AreaPresets
-          presets={getAreaPresets(catalog.surfaceConfig)}
-          selectedArea={state.area}
-          onSelect={actions.setArea}
-        />
-
-        <div className="pt-6 border-t border-outline-variant/30 flex flex-col sm:flex-row items-center justify-between gap-3 bg-surface-container-low p-4 rounded-lg">
+        <div className="pt-4 border-t border-outline-variant/30 flex flex-col sm:flex-row items-center justify-between gap-3 bg-surface-container-low p-4 rounded-lg">
           <div className="text-left">
             <span className="text-xs font-label-caps uppercase text-on-surface-variant block">
               Subtotal Base según Línea Seleccionada

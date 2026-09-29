@@ -18,16 +18,14 @@ export function PersonalizationStep() {
 
   return (
     <>
-      <SectionHeader eyebrow="Paso 3 de 4" title="Personalización y Terminaciones">
-        <InfoCallout className="border border-outline-variant/40 mt-3 text-sm">
-          Podés personalizar esta línea con características de líneas superiores. Estos cambios se presupuestan de
-          forma personalizada al momento de realizar el anteproyecto arquitectónico.
-        </InfoCallout>
-      </SectionHeader>
+      <SectionHeader eyebrow="Paso 3 de 4" title="Personalización y Terminaciones" />
 
       {feature ? (
-        <div className="space-y-8">
-          <FeatureProgress features={features} currentIndex={state.featureIndex} onSelect={actions.goToFeature} />
+        <div className="space-y-5">
+          <InfoCallout className="border border-outline-variant/40 text-sm py-3">
+            Podés personalizar esta línea con características de líneas superiores. Estos cambios se presupuestan de
+            forma personalizada al momento de realizar el anteproyecto arquitectónico.
+          </InfoCallout>
           <FeatureGroup
             key={feature.characteristic.id}
             feature={feature}
@@ -35,12 +33,12 @@ export function PersonalizationStep() {
             selectedOptionId={state.upgrades[feature.characteristic.id] ?? feature.option.id}
             onSelect={(optionId) => actions.selectFeatureOption(feature.characteristic.id, optionId)}
           />
+          <FeatureProgress features={features} currentIndex={state.featureIndex} onSelect={actions.goToFeature} />
         </div>
       ) : (
         <IncludedPackageNotice
           lineName={line.name}
           includedItems={getStandardEquipment(catalog, line.id)}
-          onContinue={actions.goToNextStep}
         />
       )}
     </>

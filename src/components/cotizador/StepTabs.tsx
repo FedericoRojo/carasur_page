@@ -16,8 +16,8 @@ export function StepTabs() {
   };
 
   return (
-    <section className="border-b border-outline-variant/30 bg-surface-container-lowest sticky top-20 z-40 print:hidden">
-      <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-4">
+    <section className="border-b border-outline-variant/30 bg-surface-container-lowest sticky top-16 z-40 print:hidden">
+      <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-3">
         <div className="flex items-center justify-between overflow-x-auto gap-2 sm:gap-4">
           {STEPS.map((step, index) => (
             <Fragment key={step.number}>
