@@ -1,0 +1,15 @@
+export const siteConfig = {
+  brand: "CARASUR",
+  legalName: "Cara Sur Modular",
+  contact: {
+    email: "info@carasurmodular.com",
+    phoneDisplay: "+54 9 11 1234-5678",
+    phoneHref: "tel:+5491112345678",
+    whatsappNumber: "5491112345678",
+  },
+} as const;
+
+export function whatsappLink(message?: string): string {
+  const base = `https://wa.me/${siteConfig.contact.whatsappNumber}`;
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+}

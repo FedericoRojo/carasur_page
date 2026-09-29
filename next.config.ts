@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Si el admin sube fotos a un storage externo, agregar su dominio en `images.remotePatterns`.
 };
 
 export default nextConfig;
