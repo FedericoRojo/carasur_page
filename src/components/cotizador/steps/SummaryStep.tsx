@@ -10,6 +10,7 @@ import { formatBasePrice, getSummaryTotalText } from "@/lib/cotizador/quote-text
 import { getStandardEquipment, lineTitle } from "@/lib/cotizador/selectors";
 import type { PricedExtra } from "@/lib/cotizador/types";
 import { useCotizador } from "../CotizadorContext";
+import { ConditionsCard } from "./ConditionsCard";
 import { PendingItemsBox } from "./PendingItemsBox";
 import { SummaryActions } from "./SummaryActions";
 import { SummarySection } from "./SummarySection";
@@ -44,59 +45,59 @@ export function SummaryStep() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 items-start">
-          <div className="space-y-5">
-            <SummarySection number={1} title="Modelo Base">
-              <PriceRow
-                label={`Módulo Base ${title} (${formatArea(quote.area)})`}
-                value={formatBasePrice(quote, "A presupuestar / A consultar")}
-                valueClassName="font-bold"
-                className="text-sm text-on-surface py-2 border-b border-outline-variant/20"
-              />
-            </SummarySection>
+        <div className="space-y-5">
+          <SummarySection number={1} title="Modelo Base">
+            <PriceRow
+              label={`Módulo Base ${title} (${formatArea(quote.area)})`}
+              value={formatBasePrice(quote, "A presupuestar / A consultar")}
+              valueClassName="font-bold"
+              className="text-sm text-on-surface py-2 border-b border-outline-variant/20"
+            />
+          </SummarySection>
 
-            <SummarySection number={2} title="Adicionales con precio cotizado">
-              {quote.pricedExtras.length === 0 ? (
-                <EmptyNote>No se agregaron extras adicionales.</EmptyNote>
-              ) : (
-                <div className="space-y-2">
-                  {quote.pricedExtras.map((item) => (
-                    <PriceRow
-                      key={item.extra.id}
-                      label={describePricedExtra(item)}
-                      value={formatUsd(item.subtotal)}
-                      valueClassName="font-bold"
-                      className={LINE_ITEM_CLASSES}
-                    />
-                  ))}
-                </div>
-              )}
-            </SummarySection>
-
-            <SummarySection number={3} title="Equipamiento de serie incluido">
-              <ul className="text-xs text-on-surface-variant grid grid-cols-1 sm:grid-cols-2 gap-2 bg-surface-container-low p-3.5 rounded-lg">
-                {getStandardEquipment(catalog, quote.line.id).map((item) => (
-                  <CheckListItem key={item}>{item}</CheckListItem>
+          <SummarySection number={2} title="Adicionales con precio cotizado">
+            {quote.pricedExtras.length === 0 ? (
+              <EmptyNote>No se agregaron extras adicionales.</EmptyNote>
+            ) : (
+              <div className="space-y-2">
+                {quote.pricedExtras.map((item) => (
+                  <PriceRow
+                    key={item.extra.id}
+                    label={describePricedExtra(item)}
+                    value={formatUsd(item.subtotal)}
+                    valueClassName="font-bold"
+                    className={LINE_ITEM_CLASSES}
+                  />
                 ))}
-              </ul>
-            </SummarySection>
-          </div>
+              </div>
+            )}
+          </SummarySection>
 
-          <div className="space-y-5">
-            <PendingItemsBox number={4} items={quote.pendingUpgrades} />
+          <SummarySection number={3} title="Equipamiento de serie incluido">
+            <ul className="text-xs text-on-surface-variant grid grid-cols-1 sm:grid-cols-2 gap-2 bg-surface-container-low p-3.5 rounded-lg">
+              {getStandardEquipment(catalog, quote.line.id).map((item) => (
+                <CheckListItem key={item}>{item}</CheckListItem>
+              ))}
+            </ul>
+          </SummarySection>
 
-            <div className="pt-4 border-t-2 border-primary space-y-1">
-              <span className="font-label-caps text-xs text-on-surface-variant block uppercase tracking-wider">
-                Total Estimado en Dólares (USD)
-              </span>
-              <p className="font-headline-md text-3xl sm:text-4xl font-bold text-ink">{total.amount}</p>
-              <p className="text-xs text-on-surface-variant">{total.note}</p>
-            </div>
-
-            <SummaryActions onSendWhatsApp={actions.sendWhatsApp} />
-          </div>
+          <PendingItemsBox number={4} items={quote.pendingUpgrades} />
         </div>
+
+        <div className="border-t-2 border-primary" />
+
+        <div className="text-center space-y-1">
+          <span className="font-label-caps text-xs text-on-surface-variant block uppercase tracking-wider">
+            Total Estimado en Dólares (USD)
+          </span>
+          <p className="font-headline-md text-3xl sm:text-4xl font-bold text-ink">{total.amount}</p>
+          <p className="text-xs text-on-surface-variant">{total.note}</p>
+        </div>
+
+        <SummaryActions onSendWhatsApp={actions.sendWhatsApp} />
       </Card>
+
+      <ConditionsCard />
     </>
   );
 }

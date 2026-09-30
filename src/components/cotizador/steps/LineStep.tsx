@@ -12,7 +12,7 @@ export function LineStep() {
     <>
       <SectionHeader
         as="h1"
-        eyebrow="Paso 1 de 4"
+        eyebrow="Paso 1 de 5"
         title="Elegí tu Línea de Diseño"
       />
 

@@ -37,7 +37,8 @@ export function LineCard({ line, includedItems, selected, onSelect }: LineCardPr
       </div>
 
       {selected && (
-        <span className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shadow">
+        // Sin relleno: el aro y el check leen como un recorte real sobre la foto.
+        <span className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-transparent ring-2 ring-surface-container-lowest flex items-center justify-center text-surface-container-lowest">
           <Icon name="check" className="text-lg" />
         </span>
       )}

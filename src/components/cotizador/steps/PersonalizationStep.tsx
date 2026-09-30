@@ -1,6 +1,5 @@
 "use client";
 
-import { InfoCallout } from "@/components/ui/InfoCallout";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { getCustomizableFeatures, getFeatureOptions, getStandardEquipment } from "@/lib/cotizador/selectors";
 import { useCotizador } from "../CotizadorContext";
@@ -18,14 +17,10 @@ export function PersonalizationStep() {
 
   return (
     <>
-      <SectionHeader eyebrow="Paso 3 de 4" title="Personalización y Terminaciones" />
+      <SectionHeader eyebrow="Paso 3 de 5" title="Personalización y Terminaciones" />
 
       {feature ? (
         <div className="space-y-5">
-          <InfoCallout className="border border-outline-variant/40 text-sm py-3">
-            Podés personalizar esta línea con características de líneas superiores. Estos cambios se presupuestan de
-            forma personalizada al momento de realizar el anteproyecto arquitectónico.
-          </InfoCallout>
           <FeatureGroup
             key={feature.characteristic.id}
             feature={feature}

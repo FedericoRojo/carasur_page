@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
+import { useEffect, useRef } from "react";
 
 import type { Catalog, StepNumber } from "@/lib/cotizador/types";
 import { CotizadorProvider, useCotizador } from "./CotizadorContext";
@@ -23,8 +24,8 @@ const STEP_COMPONENTS: Record<StepNumber, ComponentType> = {
 export function Cotizador({ catalog }: { catalog: Catalog }) {
   return (
     <CotizadorProvider catalog={catalog}>
-      {/* Alto mínimo = pantalla menos el header fijo (4rem, el `pt-16` del body): la barra inferior queda siempre abajo. */}
-      <div className="flex flex-col min-h-[calc(100dvh-4rem)]">
+      {/* Un paso mide exactamente una pantalla: barra de pasos pegada arriba, barra de acciones pegada abajo. */}
+      <div className="flex flex-col min-h-dvh">
         <StepTabs />
         <main className="flex-1 w-full flex flex-col max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-6">
           <ActiveStep />
@@ -38,6 +39,22 @@ export function Cotizador({ catalog }: { catalog: Catalog }) {
 function ActiveStep() {
   const { state } = useCotizador();
   const StepContent = STEP_COMPONENTS[state.step];
+  const isFirstRender = useRef(true);
+
+  // Al pasar de paso (o de característica dentro de Personalización) se sube justo lo que mide
+  // el header: así queda fuera de vista y la barra de pasos, que es `sticky top-0`, queda pegada
+  // arriba con el contenido del paso completo debajo. En el primer render no se scrollea para no
+  // esconder el header apenas carga la página.
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
+    const headerHeight = document.getElementById("site-header")?.offsetHeight ?? 0;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: headerHeight, behavior: reduceMotion ? "auto" : "smooth" });
+  }, [state.step, state.featureIndex]);
 
   return (
     <div className="flex-1 w-full flex flex-col gap-6">

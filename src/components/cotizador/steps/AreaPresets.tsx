@@ -28,10 +28,10 @@ function AreaPill({ area, selected, onClick }: { area: number; selected: boolean
       aria-pressed={selected}
       className={cn(
         "px-4 py-2 border rounded text-xs font-semibold hover:border-primary transition-all",
-        selected ? "border-primary bg-primary text-on-primary" : "border-outline-variant/60",
+        selected ? "border-primary bg-primary" : "border-outline-variant/60",
       )}
     >
-      {formatArea(area)}
+      <span className={selected ? "text-knockout-card" : undefined}>{formatArea(area)}</span>
     </button>
   );
 }

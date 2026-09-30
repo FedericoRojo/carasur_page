@@ -9,7 +9,7 @@ const TAB_CLASSES: Record<StepStatus, string> = {
 };
 
 const CIRCLE_CLASSES: Record<StepStatus, string> = {
-  active: "bg-primary text-on-primary",
+  active: "bg-primary",
   completed: "bg-surface-container-highest text-ink",
   upcoming: "bg-surface-container-high text-on-surface-variant",
 };
@@ -34,9 +34,13 @@ export function StepTab({ number, label, status, onClick }: StepTabProps) {
       )}
     >
       <span
-        className={cn("w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold", CIRCLE_CLASSES[status])}
+        className={cn(
+          "w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold",
+          CIRCLE_CLASSES[status],
+        )}
       >
-        {number}
+        {/* El número se cala sobre el círculo naranja: solo el paso activo. */}
+        <span className={status === "active" ? "text-knockout-card" : undefined}>{number}</span>
       </span>
       <span className="hidden sm:inline">{label}</span>
     </button>

@@ -13,7 +13,7 @@ export function DimensionsStep() {
 
   return (
     <>
-      <SectionHeader eyebrow="Paso 2 de 4" title="Superficie y Dimensiones" />
+      <SectionHeader eyebrow="Paso 2 de 5" title="Superficie y Dimensiones" />
 
       <Card className="p-6 text-center space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 items-center">

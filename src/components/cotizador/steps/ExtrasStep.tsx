@@ -10,7 +10,7 @@ export function ExtrasStep() {
 
   return (
     <>
-      <SectionHeader eyebrow="Paso 4 de 4" title="Equipamiento y Espacios Exteriores" />
+      <SectionHeader eyebrow="Paso 4 de 5" title="Equipamiento y Espacios Exteriores" />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {catalog.extras.map((extra) => (

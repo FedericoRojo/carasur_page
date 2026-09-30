@@ -13,8 +13,15 @@
   --color-primary-strong: #b85a1a;
   --color-primary-container: #fce4d2;
   --color-on-primary-container: #7a3a0c;
-  /* Texto sobre el naranja: tinta oscura (el blanco no llega a contraste AA). */
-  --color-on-primary: #1f1b17;
+
+  /* Acción de contacto: verde de marca de WhatsApp, con texto blanco encima. */
+  --color-whatsapp: #25d366;
+  --color-whatsapp-hover: #1fad53;
+
+  /* Avisos del presupuesto: rojo apagado, para que destaque sin resultar agresivo. */
+  --color-alert-surface: #fdf1ef;
+  --color-alert-border: #eec7c0;
+  --color-alert-strong: #a33b2a;
 
   /* Tinta: títulos, importes y textos principales. */
   --color-ink: #1f1b17;
@@ -87,6 +94,38 @@
   --font-body-lg: var(--font-inter);
   --font-body-md: var(--font-inter);
   --font-label-caps: var(--font-inter);
+}
+
+/*
+ * Calado: el glifo se pinta con el color de la superficie que está DETRÁS del naranja y se
+ * recorta con `background-clip: text`, así el naranja queda con la forma de las letras.
+ * - El `bg-clip-text` de Tailwind no emite `-webkit-background-clip`; se declara acá.
+ * - Fondo único (no multi-capa) por el bug 1481498 de Firefox.
+ * - El elemento que lleva `bg-primary` no puede usar esto: hay que calar un hijo inline.
+ * - El `@media print` es obligatorio: sin "gráficos de fondo" el texto calado se imprimiría invisible.
+ */
+@utility text-knockout-page {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-color: var(--color-background);
+
+  @media print {
+    color: var(--color-ink);
+    background-color: transparent;
+  }
+}
+
+@utility text-knockout-card {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-color: var(--color-surface-container-lowest);
+
+  @media print {
+    color: var(--color-ink);
+    background-color: transparent;
+  }
 }
 
 .material-symbols-outlined {
