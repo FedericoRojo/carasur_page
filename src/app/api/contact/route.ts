@@ -1,0 +1,74 @@
+import { getCotizadorCatalog } from "@/data/catalog";
+import { getMailTransport, sendContactEmail } from "@/lib/contact/mail";
+import { buildContactEmail } from "@/lib/contact/quote-email";
+import { parseContactFormData, validateContactForm } from "@/lib/contact/validate";
+import { parseCotizadorState } from "@/lib/cotizador/parse-state";
+import { calculateQuote } from "@/lib/cotizador/pricing";
+import { findLine } from "@/lib/cotizador/selectors";
+
+/**
+ * Consulta de la página `/consulta`. El cliente manda sus datos de contacto y el estado
+ * del cotizador que dejó guardado al salir del paso 5; el precio se vuelve a calcular acá
+ * con el catálogo, así el email nunca depende de importes que puedan venir manipulados.
+ */
+export async function POST(request: Request): Promise<Response> {
+  const payload = await readJson(request);
+  if (!isRecord(payload)) return badRequest("No pudimos leer el formulario.");
+
+  const contact = parseContactFormData(payload.contact);
+  if (!contact) return badRequest("No pudimos leer el formulario.");
+
+  const errors = validateContactForm(contact);
+  if (Object.keys(errors).length > 0) {
+    return Response.json({ message: "Revisá los campos marcados.", errors }, { status: 422 });
+  }
+
+  const state = parseCotizadorState(payload.state);
+  if (!state) return badRequest("No pudimos identificar la configuración cotizada.");
+
+  const catalog = await getCotizadorCatalog();
+  try {
+    findLine(catalog, state.lineId);
+  } catch {
+    return badRequest("La línea cotizada no existe.");
+  }
+
+  const transport = getMailTransport();
+  if (!transport) {
+    console.error("[contacto] Falta RESEND_API_KEY o MAIL_FROM: no se puede enviar la consulta.");
+    return Response.json(
+      { message: "El envío de consultas no está disponible en este momento. Escribinos por WhatsApp." },
+      { status: 503 },
+    );
+  }
+
+  const quote = calculateQuote(catalog, state);
+  const email = buildContactEmail(contact, quote);
+  const result = await sendContactEmail(transport, email, contact.email);
+
+  if (!result.ok) {
+    // El detalle del proveedor queda en el log del servidor: el cliente no puede hacer nada con él.
+    return Response.json(
+      { message: "No pudimos enviar tu consulta. Intentá de nuevo en unos minutos." },
+      { status: 502 },
+    );
+  }
+
+  return Response.json({ ok: true });
+}
+
+async function readJson(request: Request): Promise<unknown> {
+  try {
+    return await request.json();
+  } catch {
+    return null;
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function badRequest(message: string): Response {
+  return Response.json({ message, errors: {} }, { status: 400 });
+}

@@ -14,11 +14,38 @@ npm run build
 | Carpeta | Qué contiene |
 | --- | --- |
 | `src/data/` | `seed.ts` (datos de ejemplo) y `catalog.ts` → `getCotizadorCatalog()`, **único punto de acceso a datos**. Al conectar la base solo cambia esta función. |
-| `src/lib/cotizador/` | Lógica pura y testeable: `types.ts` (modelo), `selectors.ts`, `pricing.ts` (`calculateQuote`, única fuente de precios), `reducer.ts`, `quote-texts.ts`, `whatsapp.ts`. |
+| `src/lib/cotizador/` | Lógica pura y testeable: `types.ts` (modelo), `selectors.ts`, `pricing.ts` (`calculateQuote`, única fuente de precios), `reducer.ts`, `quote-texts.ts`, `parse-state.ts`, `session.ts`, `whatsapp.ts`. |
+| `src/lib/contact/` | Consulta: `types.ts` (modelo del formulario), `validate.ts` (parseo y validación), `quote-email.ts` (arma el email con la cotización) y `mail.ts` (envío con Resend, `server-only`). |
+| `src/app/api/contact/` | `POST` que valida el formulario, recalcula la cotización con el catálogo y manda el email. |
+| `src/app/consulta/` | Página de cierre (fuera del cotizador): formulario de contacto y condiciones. |
 | `src/components/ui/` | Piezas visuales reutilizables del design system (Button, Card, Tag, PriceRow, …). |
 | `src/components/cotizador/` | El cotizador: provider de estado, barra de pasos, un componente por paso y la barra lateral. |
+| `src/components/consulta/` | La página de consulta: formulario, resumen de la cotización y "Tené en cuenta". |
 | `src/config/site.ts` | Datos de contacto y WhatsApp. |
 | `src/app/globals.css` | Tokens de color de la marca (naranja `primary`, texto `ink`, fondos crema/blanco), tipografía y espaciado en el `@theme` de Tailwind v4. |
+
+## Cierre: del presupuesto a la consulta (`/consulta`)
+
+El paso 5 termina con el total estimado y un botón que lleva a `/consulta`, que es donde están los
+datos del cliente (nombre, teléfono, email y comentarios) y las condiciones de "Tené en cuenta".
+
+Como el salto cambia de ruta, el paso 5 deja el estado del cotizador en `sessionStorage`
+(`lib/cotizador/session.ts`) y `/consulta` lo relee para mostrar el resumen y mandarlo. El botón
+"Volver al cotizador" aprovecha lo mismo: al volver, el `CotizadorProvider` recupera el estado
+guardado (`useEffect` + acción `restore` del reducer) y el usuario cae en el paso 5 con su
+cotización intacta. El cliente manda sus datos y ese estado a `POST /api/contact`; el servidor
+**vuelve a calcular la cotización con el catálogo**, así que ningún importe del email depende de
+lo que venga del navegador, y lo envía a `carasurmodular@gmail.com` con `reply_to` del email del
+cliente.
+
+Hace falta configurar dos variables de entorno (ver `.env.example`):
+
+- `RESEND_API_KEY`: API key de Resend.
+- `MAIL_FROM`: remitente. Tiene que ser un dominio **verificado en Resend**; la casilla de
+  Gmail no puede ser remitente porque no se puede verificar con registros DNS.
+
+Sin esas variables el endpoint responde 503 y el formulario muestra un mensaje para que el
+cliente escriba por WhatsApp.
 
 ## Modelo de datos
 

@@ -21,7 +21,7 @@ export const seedCatalog: Catalog = {
       name: "Essence",
       pricePerDimension: 1050,
       photo: LINE_PHOTO,
-      description: "Diseño funcional y eficiente, con configuraciones optimizadas y soluciones constructivas de alta calidad.",
+      description: "",
       active: true,
     },
     {
@@ -30,7 +30,7 @@ export const seedCatalog: Catalog = {
       pricePerDimension: 1250,
       photo: LINE_PHOTO,
       description:
-        "Equilibrio entre diseño, confort y prestaciones, con mayor nivel de equipamiento y posibilades de personalización.",
+        "",
       active: true,
     },
     {
@@ -38,7 +38,7 @@ export const seedCatalog: Catalog = {
       name: "Premium",
       pricePerDimension: 1500,
       photo: LINE_PHOTO,
-      description: "Máximo estándar de calidad, diseño y confort, con terminaciones superiores, mayor nivel de detalle y soluciones arquitectónicas exclusivas.",
+      description: "",
       active: true,
     },
   ],

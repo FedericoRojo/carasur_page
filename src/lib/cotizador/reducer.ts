@@ -13,6 +13,7 @@ export type CotizadorAction =
   | { type: "goToNextStep" }
   | { type: "goToPreviousStep" }
   | { type: "goToFeature"; index: number }
+  | { type: "restore"; state: CotizadorState }
   | { type: "reset" };
 
 export function createInitialState(catalog: Catalog): CotizadorState {
@@ -101,9 +102,32 @@ export function cotizadorReducer(
         featureIndex: Math.min(Math.max(action.index, 0), lastFeatureIndex(catalog, state.lineId)),
       };
 
+    case "restore":
+      return restoreState(catalog, action.state);
+
     case "reset":
       return createInitialState(catalog);
   }
+}
+
+/**
+ * Reemplaza el estado por el que venía guardado en `/consulta`. Los pasos se re-acotan al
+ * rango real porque un catálogo puede haber cambiado entre una sesión y otra, y `initial`
+ * garantiza que todo extra nuevo del catálogo exista con sus valores por defecto.
+ */
+function restoreState(catalog: Catalog, state: CotizadorState): CotizadorState {
+  const initial = createInitialState(catalog);
+  const step = Math.min(Math.max(state.step, 1), LAST_STEP) as StepNumber;
+
+  return {
+    ...initial,
+    ...state,
+    step,
+    featureIndex: Math.min(state.featureIndex, lastFeatureIndex(catalog, state.lineId)),
+    // Los extras que se hayan agregado al catálogo desde que se guardó entran con sus valores
+    // por defecto; los que ya no existen quedan como claves sueltas, y el pricing las ignora.
+    extras: { ...initial.extras, ...state.extras },
+  };
 }
 
 function moveToStep(state: CotizadorState, step: number, featureIndex: number): CotizadorState {

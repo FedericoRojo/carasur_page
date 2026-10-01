@@ -54,6 +54,7 @@ export function Button({
       type={type}
       className={cn(
         "flex items-center justify-center gap-2 rounded transition-colors",
+        "disabled:opacity-60 disabled:cursor-not-allowed",
         VARIANT_CLASSES[variant],
         className,
       )}

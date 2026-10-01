@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { seedCatalog } from "@/data/seed";
+import { EXTRA_AREA } from "./constants";
 import { calculateQuote } from "./pricing";
 import { getSidebarTotalText, getSummaryTotalText } from "./quote-texts";
 import { cotizadorReducer, createInitialState, type CotizadorAction } from "./reducer";
@@ -137,6 +138,44 @@ describe("cotizadorReducer", () => {
     );
 
     expect(state.upgrades).toEqual({ vidriado: "vidrio-dvh" });
+  });
+
+  it("restore deja el estado tal como estaba guardado", () => {
+    const saved = stateAfter(
+      { type: "selectLine", lineId: "essence" },
+      { type: "setArea", area: 70 },
+      { type: "toggleExtra", extraId: "deck", checked: true },
+      { type: "goToStep", step: 5 },
+    );
+
+    const restored = cotizadorReducer(seedCatalog, createInitialState(seedCatalog), { type: "restore", state: saved });
+
+    expect(restored).toEqual(saved);
+    expect(calculateQuote(seedCatalog, restored).total).toBe(75_750);
+  });
+
+  it("restore acota un paso o un índice que quedaron fuera de rango", () => {
+    const base = createInitialState(seedCatalog);
+    const saved: CotizadorState = { ...base, step: 99 as CotizadorState["step"], featureIndex: 42 };
+
+    expect(cotizadorReducer(seedCatalog, base, { type: "restore", state: saved })).toMatchObject({
+      step: 5,
+      featureIndex: 0,
+    });
+  });
+
+  it("restore completa con los valores por defecto lo que el catálogo haya agregado", () => {
+    const base = createInitialState(seedCatalog);
+    const catalogNuevo = {
+      ...seedCatalog,
+      extras: [...seedCatalog.extras, { id: "nuevo", title: "Nuevo", description: "", price: 1, priceType: "fixed" as const, active: true }],
+    };
+    const guardado = { ...base, step: 5 as const } as CotizadorState;
+    delete guardado.extras.nuevo;
+
+    const restored = cotizadorReducer(catalogNuevo, base, { type: "restore", state: guardado });
+
+    expect(restored.extras.nuevo).toEqual({ selected: false, area: EXTRA_AREA.initial });
   });
 });
 

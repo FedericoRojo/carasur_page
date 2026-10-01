@@ -3,6 +3,8 @@ export const siteConfig = {
   legalName: "Cara Sur Modular",
   contact: {
     email: "info@carasurmodular.com",
+    /** Destino de las consultas que llegan desde el formulario del cotizador. */
+    inquiryEmail: "carasurmodular@gmail.com",
     phoneDisplay: "+54 9 11 1234-5678",
     phoneHref: "tel:+5491112345678",
     whatsappNumber: "5491112345678",

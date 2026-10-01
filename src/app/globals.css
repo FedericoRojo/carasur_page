@@ -23,6 +23,11 @@
   --color-alert-border: #eec7c0;
   --color-alert-strong: #a33b2a;
 
+  /* Aclaraciones informativas: verde suave, legible sobre su propia superficie (contraste ≥ 4.5:1). */
+  --color-positive-surface: #f0f5ec;
+  --color-positive-border: #d3e3cb;
+  --color-positive-strong: #4a7338;
+
   /* Tinta: títulos, importes y textos principales. */
   --color-ink: #1f1b17;
 

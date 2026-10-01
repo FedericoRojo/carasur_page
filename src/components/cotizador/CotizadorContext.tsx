@@ -1,11 +1,11 @@
 "use client";
 
-import { createContext, useContext, useMemo, useReducer, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from "react";
 
 import { calculateQuote } from "@/lib/cotizador/pricing";
 import { cotizadorReducer, createInitialState } from "@/lib/cotizador/reducer";
+import { parseStoredQuoteState, readStoredQuoteState } from "@/lib/cotizador/session";
 import type { Catalog, CotizadorState, Id, Quote } from "@/lib/cotizador/types";
-import { buildWhatsAppUrl } from "@/lib/cotizador/whatsapp";
 
 interface CotizadorActions {
   selectLine: (lineId: Id) => void;
@@ -18,7 +18,6 @@ interface CotizadorActions {
   goToPreviousStep: () => void;
   goToFeature: (index: number) => void;
   reset: () => void;
-  sendWhatsApp: () => void;
 }
 
 interface CotizadorContextValue {
@@ -40,6 +39,14 @@ export function CotizadorProvider({ catalog, children }: { catalog: Catalog; chi
 
   const quote = useMemo(() => calculateQuote(catalog, state), [catalog, state]);
 
+  // Al volver desde `/consulta` la pantalla se monta de cero, así que la cotización se recupera
+  // del storage. Tiene que ser después de montar: el HTML del servidor no puede saber qué hay
+  // en el navegador del usuario, y leerlo en el primer render rompería la hidratación.
+  useEffect(() => {
+    const stored = parseStoredQuoteState(readStoredQuoteState());
+    if (stored) dispatch({ type: "restore", state: stored });
+  }, []);
+
   const actions = useMemo<CotizadorActions>(
     () => ({
       selectLine: (lineId) => dispatch({ type: "selectLine", lineId }),
@@ -53,9 +60,8 @@ export function CotizadorProvider({ catalog, children }: { catalog: Catalog; chi
       goToPreviousStep: () => dispatch({ type: "goToPreviousStep" }),
       goToFeature: (index) => dispatch({ type: "goToFeature", index }),
       reset: () => dispatch({ type: "reset" }),
-      sendWhatsApp: () => window.open(buildWhatsAppUrl(quote), "_blank"),
     }),
-    [quote],
+    [],
   );
 
   return (

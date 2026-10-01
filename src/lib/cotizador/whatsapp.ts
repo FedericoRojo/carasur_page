@@ -10,7 +10,7 @@ export function buildWhatsAppMessage(quote: Quote): string {
   );
 
   const lines = [
-    "¡Hola Cara Sur Modular! Estuve configurando mi módulo en la web:",
+    "¡Hola Cara Sur Modular! Estuve configurando mi vivienda en la web:",
     `- *Línea:* ${lineTitle(quote.line)}`,
     `- *Superficie:* ${formatArea(quote.area)}`,
     upgrades.length > 0 && `- *Personalizaciones a presupuestar:* ${upgrades.join(", ")}`,

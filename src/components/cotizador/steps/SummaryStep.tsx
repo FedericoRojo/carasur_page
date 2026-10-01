@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { CheckListItem } from "@/components/ui/CheckListItem";
 import { EmptyNote } from "@/components/ui/EmptyNote";
@@ -7,18 +10,18 @@ import { PriceRow } from "@/components/ui/PriceRow";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { formatArea, formatUsd } from "@/lib/cotizador/format";
 import { formatBasePrice, getSummaryTotalText } from "@/lib/cotizador/quote-texts";
+import { saveQuoteState } from "@/lib/cotizador/session";
 import { getStandardEquipment, lineTitle } from "@/lib/cotizador/selectors";
-import type { PricedExtra } from "@/lib/cotizador/types";
+import type { CotizadorState, PricedExtra } from "@/lib/cotizador/types";
 import { useCotizador } from "../CotizadorContext";
-import { ConditionsCard } from "./ConditionsCard";
 import { PendingItemsBox } from "./PendingItemsBox";
-import { SummaryActions } from "./SummaryActions";
 import { SummarySection } from "./SummarySection";
 
 const LINE_ITEM_CLASSES = "text-sm text-on-surface py-1.5 border-b border-outline-variant/10";
 
 export function SummaryStep() {
-  const { catalog, quote, actions } = useCotizador();
+  const { catalog, state, quote, actions } = useCotizador();
+
   const title = lineTitle(quote.line);
   const total = getSummaryTotalText(quote);
 
@@ -48,7 +51,7 @@ export function SummaryStep() {
         <div className="space-y-5">
           <SummarySection number={1} title="Modelo Base">
             <PriceRow
-              label={`Módulo Base ${title} (${formatArea(quote.area)})`}
+              label={`${title} (${formatArea(quote.area)})`}
               value={formatBasePrice(quote, "A presupuestar / A consultar")}
               valueClassName="font-bold"
               className="text-sm text-on-surface py-2 border-b border-outline-variant/20"
@@ -94,11 +97,31 @@ export function SummaryStep() {
           <p className="text-xs text-on-surface-variant">{total.note}</p>
         </div>
 
-        <SummaryActions onSendWhatsApp={actions.sendWhatsApp} />
+        <SendProposalButton state={state} />
       </Card>
-
-      <ConditionsCard />
     </>
+  );
+}
+
+/**
+ * Cierre del paso 5: deja la cotización a un click de `/consulta`, donde están los datos del
+ * cliente. Antes de saltar, guarda el estado, porque esa página es otra ruta y el resumen no
+ * vuelve a estar montado.
+ */
+function SendProposalButton({ state }: { state: CotizadorState }) {
+  function handleClick() {
+    saveQuoteState(state);
+  }
+
+  return (
+    <Link href="/consulta" onClick={handleClick} className="block print:hidden">
+      <Button
+        leadingIcon="mail"
+        className="w-full max-w-md mx-auto py-4 px-6 shadow-md hover:shadow-lg"
+      >
+        Enviar propuesta por email
+      </Button>
+    </Link>
   );
 }
 
