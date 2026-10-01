@@ -16,13 +16,13 @@ export type CotizadorAction =
   | { type: "restore"; state: CotizadorState }
   | { type: "reset" };
 
-export function createInitialState(catalog: Catalog): CotizadorState {
+export function createInitialState(catalog: Catalog, lineId: Id = catalog.defaultLineId): CotizadorState {
   const initialArea = Math.max(catalog.surfaceConfig.minValue, INITIAL_AREA);
 
   return {
     step: 1,
     featureIndex: 0,
-    lineId: catalog.defaultLineId,
+    lineId,
     area: initialArea,
     upgrades: {},
     extras: Object.fromEntries(

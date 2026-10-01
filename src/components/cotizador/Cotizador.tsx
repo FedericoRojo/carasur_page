@@ -3,7 +3,7 @@
 import type { ComponentType } from "react";
 import { useEffect, useRef } from "react";
 
-import type { Catalog, StepNumber } from "@/lib/cotizador/types";
+import type { Catalog, Id, StepNumber } from "@/lib/cotizador/types";
 import { CotizadorProvider, useCotizador } from "./CotizadorContext";
 import { StepFooter } from "./StepFooter";
 import { StepTabs } from "./StepTabs";
@@ -21,9 +21,15 @@ const STEP_COMPONENTS: Record<StepNumber, ComponentType> = {
   5: SummaryStep,
 };
 
-export function Cotizador({ catalog }: { catalog: Catalog }) {
+interface CotizadorProps {
+  catalog: Catalog;
+  /** Línea con la que arranca (la que se eligió en la landing). Sin ella, la del catálogo por defecto. */
+  initialLineId?: Id;
+}
+
+export function Cotizador({ catalog, initialLineId }: CotizadorProps) {
   return (
-    <CotizadorProvider catalog={catalog}>
+    <CotizadorProvider catalog={catalog} initialLineId={initialLineId}>
       {/* Un paso mide exactamente una pantalla: barra de pasos pegada arriba, barra de acciones pegada abajo. */}
       <div className="flex flex-col min-h-dvh">
         <StepTabs />

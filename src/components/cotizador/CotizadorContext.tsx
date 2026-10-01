@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNo
 
 import { calculateQuote } from "@/lib/cotizador/pricing";
 import { cotizadorReducer, createInitialState } from "@/lib/cotizador/reducer";
-import { parseStoredQuoteState, readStoredQuoteState } from "@/lib/cotizador/session";
+import { clearQuoteState, parseStoredQuoteState, readStoredQuoteState } from "@/lib/cotizador/session";
 import type { Catalog, CotizadorState, Id, Quote } from "@/lib/cotizador/types";
 
 interface CotizadorActions {
@@ -29,12 +29,18 @@ interface CotizadorContextValue {
 
 const CotizadorContext = createContext<CotizadorContextValue | null>(null);
 
-export function CotizadorProvider({ catalog, children }: { catalog: Catalog; children: ReactNode }) {
+interface CotizadorProviderProps {
+  catalog: Catalog;
+  initialLineId?: Id;
+  children: ReactNode;
+}
+
+export function CotizadorProvider({ catalog, initialLineId, children }: CotizadorProviderProps) {
   const [state, dispatch] = useReducer(
     (current: CotizadorState, action: Parameters<typeof cotizadorReducer>[2]) =>
       cotizadorReducer(catalog, current, action),
     catalog,
-    createInitialState,
+    (initialCatalog) => createInitialState(initialCatalog, initialLineId),
   );
 
   const quote = useMemo(() => calculateQuote(catalog, state), [catalog, state]);
@@ -42,10 +48,16 @@ export function CotizadorProvider({ catalog, children }: { catalog: Catalog; chi
   // Al volver desde `/consulta` la pantalla se monta de cero, así que la cotización se recupera
   // del storage. Tiene que ser después de montar: el HTML del servidor no puede saber qué hay
   // en el navegador del usuario, y leerlo en el primer render rompería la hidratación.
+  // Si se llegó eligiendo una línea en la landing es una cotización nueva: lo guardado se
+  // descarta para que no pise esa elección.
   useEffect(() => {
+    if (initialLineId) {
+      clearQuoteState();
+      return;
+    }
     const stored = parseStoredQuoteState(readStoredQuoteState());
     if (stored) dispatch({ type: "restore", state: stored });
-  }, []);
+  }, [initialLineId]);
 
   const actions = useMemo<CotizadorActions>(
     () => ({

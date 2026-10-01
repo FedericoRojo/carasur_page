@@ -14,6 +14,7 @@ import { formatArea } from "@/lib/cotizador/format";
 import { calculateQuote } from "@/lib/cotizador/pricing";
 import { getSummaryTotalText } from "@/lib/cotizador/quote-texts";
 import { parseStoredQuoteState, readStoredQuoteState } from "@/lib/cotizador/session";
+import { COTIZADOR_PATH } from "@/lib/cotizador/routes";
 import { lineTitle } from "@/lib/cotizador/selectors";
 import type { Catalog } from "@/lib/cotizador/types";
 import { ConditionsCard } from "./ConditionsCard";
@@ -206,7 +207,7 @@ export function ConsultaForm({ catalog }: ConsultaFormProps) {
 function BackToQuoteButton() {
   return (
     <div className="flex justify-center print:hidden">
-      <Link href="/">
+      <Link href={COTIZADOR_PATH}>
         <Button variant="outline" leadingIcon="arrow_back" className="px-6 py-2.5">
           Volver al cotizador
         </Button>
@@ -252,7 +253,7 @@ function MissingQuote() {
         Para mandarte la propuesta necesitamos la configuración que armaste. Volvé al cotizador y
         dejala lista antes de seguir.
       </p>
-      <Link href="/">
+      <Link href={COTIZADOR_PATH}>
         <Button icon="arrow_forward" className="px-8 py-3.5 mx-auto">
           Ir al cotizador
         </Button>

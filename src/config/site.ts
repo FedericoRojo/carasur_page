@@ -9,6 +9,10 @@ export const siteConfig = {
     phoneHref: "tel:+5491112345678",
     whatsappNumber: "5491112345678",
   },
+  instagram: {
+    handle: "carasur",
+    url: "https://www.instagram.com/carasur",
+  },
 } as const;
 
 export function whatsappLink(message?: string): string {
