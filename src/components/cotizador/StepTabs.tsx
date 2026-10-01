@@ -11,6 +11,7 @@ export function StepTabs() {
   const { state, actions } = useCotizador();
 
   const statusOf = (step: number): StepStatus => {
+    
     if (step === state.step) return "active";
     return step < state.step ? "completed" : "upcoming";
   };
