@@ -18,10 +18,6 @@ export function LinesSection({ catalog }: { catalog: Catalog }) {
       <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-16 md:py-24 flex flex-col gap-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-outline-variant/60 pb-6">
           <SectionHeader eyebrow="Catálogo modular" title="Líneas y modelos" />
-          <p className="text-sm text-on-surface-variant max-w-md">
-            Elegí la línea que mejor se adapta a tu proyecto y configurala a medida: superficie,
-            terminaciones y extras.
-          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

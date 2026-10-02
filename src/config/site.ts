@@ -11,7 +11,7 @@ export const siteConfig = {
   },
   instagram: {
     handle: "carasur",
-    url: "https://www.instagram.com/carasur",
+    url: "https://www.instagram.com/carasurmodular",
   },
 } as const;
 

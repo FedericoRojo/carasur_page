@@ -1,5 +1,9 @@
+"use client";
+
+import { useRouter, usePathname } from "next/navigation";
+import { useCallback } from "react";
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 import { Icon } from "./Icon";
@@ -15,31 +19,27 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     "bg-whatsapp text-surface-container-lowest font-label-caps text-label-caps uppercase tracking-[0.15em] hover:bg-whatsapp-hover",
 };
 
-/**
- * Efecto calado: el glifo se pinta con el color de la superficie que está detrás del naranja
- * (ver `text-knockout-*` en `globals.css`). Solo el `primary` va calado; el resto queda en color plano.
- */
 const KNOCKOUT_CLASSES: Partial<Record<ButtonVariant, string>> = {
   primary: "text-knockout-card",
 };
 
 interface ButtonContentProps {
   variant?: ButtonVariant;
-  /** Ícono al final del texto. */
   icon?: string;
-  /** Ícono antes del texto. */
   leadingIcon?: string;
-  /**
-   * Elemento antes del texto, para íconos que no son de Material Symbols (ej. el de WhatsApp).
-   * Va por prop y no en `children` para que el ícono y el texto sigan siendo hijos del flex
-   * del botón: así `gap-2` los separa y `items-center` los alinea en la misma fila.
-   */
   leading?: ReactNode;
 }
 
-type ButtonProps = ButtonContentProps & ButtonHTMLAttributes<HTMLButtonElement>;
+interface BaseButtonProps {
+  variant?: ButtonVariant;
+  icon?: string;
+  leadingIcon?: string;
+  leading?: ReactNode;
+  className?: string;
+  children: ReactNode;
+  type?: "button" | "submit" | "reset";
+}
 
-/** Botón base. El padding y el ancho se definen con `className` según el contexto. */
 export function Button({
   variant = "primary",
   icon,
@@ -49,7 +49,7 @@ export function Button({
   children,
   type = "button",
   ...props
-}: ButtonProps) {
+}: BaseButtonProps & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "type">) {
   return (
     <button type={type} className={buttonClasses(variant, className)} {...props}>
       <ButtonContent variant={variant} icon={icon} leadingIcon={leadingIcon} leading={leading}>
@@ -59,9 +59,12 @@ export function Button({
   );
 }
 
-type ButtonLinkProps = ButtonContentProps & ComponentProps<typeof Link>;
+interface ButtonLinkProps extends Omit<BaseButtonProps, "type">, Omit<ComponentProps<typeof Link>, "children" | "className"> {
+  /** Si es un link ancla (ej. "#lineas"), usa scroll suave en la misma página */
+  href: string;
+}
 
-/** Link de navegación con la apariencia de `Button` (sin anidar un `<button>` dentro de un `<a>`). */
+/** Link de navegación con la apariencia de `Button`. Maneja scroll suave para anclas en la misma página. */
 export function ButtonLink({
   variant = "primary",
   icon,
@@ -69,10 +72,45 @@ export function ButtonLink({
   leading,
   className,
   children,
+  href,
   ...props
 }: ButtonLinkProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const handleClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      const url = new URL(href, window.location.origin);
+      const hash = url.hash;
+      const targetPath = url.pathname;
+
+      const scrollToElement = () => {
+        const element = document.querySelector(hash);
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      };
+
+      // Si estamos en la misma página, solo scroll suave
+      if ((pathname === targetPath || (targetPath === "/" && pathname === "/")) && hash) {
+        e.preventDefault();
+        scrollToElement();
+        if (window.location.hash !== hash) {
+          history.pushState(null, "", hash);
+        }
+      }
+      // Si es otra página o no hay hash, deja que next/link navegue normal
+    },
+    [href, pathname, router]
+  );
+
   return (
-    <Link className={buttonClasses(variant, className)} {...props}>
+    <Link
+      href={href}
+      onClick={handleClick}
+      className={buttonClasses(variant, className)}
+      {...props}
+    >
       <ButtonContent variant={variant} icon={icon} leadingIcon={leadingIcon} leading={leading}>
         {children}
       </ButtonContent>
@@ -102,7 +140,6 @@ function ButtonContent({
     <>
       {leading && <span className={knockout}>{leading}</span>}
       {leadingIcon && <Icon name={leadingIcon} className={cn("text-lg", knockout)} />}
-      {/* El `span` es lo que se cala: el botón conserva su propio fondo naranja. */}
       <span className={knockout}>{children}</span>
       {icon && <Icon name={icon} className={cn("text-lg", knockout)} />}
     </>

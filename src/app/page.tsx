@@ -1,4 +1,5 @@
 import { AboutSection } from "@/components/landing/AboutSection";
+import { GallerySection } from "@/components/landing/GallerySection";
 import { Hero } from "@/components/landing/Hero";
 import { InstagramSection } from "@/components/landing/InstagramSection";
 import { LinesSection } from "@/components/landing/LinesSection";
@@ -12,7 +13,7 @@ export default async function HomePage() {
     <main>
       <Hero />
       <LinesSection catalog={catalog} />
-      <InstagramSection />
+      <GallerySection />
       <PlansSection />
       <AboutSection />
     </main>
