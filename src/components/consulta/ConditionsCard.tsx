@@ -5,6 +5,7 @@ const CONDITIONS = [
   "El plazo estimado de fabricación y entrega es de aproximadamente 4 meses.",
 ];
 
+
 /** Condiciones comerciales del presupuesto: orientación de valores, Instalación, plazo de entrega. */
 export function ConditionsCard() {
   return (

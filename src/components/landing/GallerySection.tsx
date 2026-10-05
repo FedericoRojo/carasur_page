@@ -5,6 +5,7 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { siteConfig } from "@/config/site";
 import { getGalleryImages } from "@/data/gallery";
 
+
 const { handle, url: profileUrl } = siteConfig.instagram;
 
 /** Galería de obras. Por ahora con imágenes mockeadas (hasta 6). */
