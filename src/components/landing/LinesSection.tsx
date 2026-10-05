@@ -54,7 +54,7 @@ function LineCard({ line, includedItems, minArea }: LineCardProps) {
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
         {line.pricePerDimension !== null && (
-          <span className="absolute top-3 left-3 rounded bg-surface-container-lowest/95 px-2.5 py-1 text-[11px] font-bold text-ink shadow-sm">
+          <span className="absolute top-3 left-3 rounded-full bg-sage-container text-sage px-2.5 py-1 text-[11px] font-bold">
             {formatUsd(line.pricePerDimension)} / m²
           </span>
         )}
@@ -73,7 +73,9 @@ function LineCard({ line, includedItems, minArea }: LineCardProps) {
             </span>
             <ul className="text-sm text-ink space-y-1">
               {includedItems.map((item) => (
-                <CheckListItem key={item}>{item}</CheckListItem>
+                <CheckListItem key={item} iconClassName="text-sage">
+                  {item}
+                </CheckListItem>
               ))}
             </ul>
           </div>

@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 
-import { whatsappLink } from "@/config/site";
 import { BrandLogo } from "./BrandLogo";
 import { NavLink } from "./NavLink";
 import { Icon } from "@/components/ui/Icon";
@@ -110,14 +109,12 @@ export function SiteHeader() {
               </li>
             ))}
           </ul>
-          <a
-            href={whatsappLink()}
-            target="_blank"
-            rel="noopener"
+          <NavLink
+            href="/#contacto"
             className="bg-primary px-6 py-2.5 rounded font-body-md text-sm font-semibold hover:bg-primary-hover transition-colors flex-shrink-0"
           >
-            <span className="text-knockout-page">Consulta</span>
-          </a>
+            <span className="text-knockout-page">Contacto</span>
+          </NavLink>
         </div>
 
         {/* Mobile Hamburger Button */}
@@ -174,15 +171,13 @@ export function SiteHeader() {
               </li>
             ))}
           </ul>
-          <a
-            href={whatsappLink()}
-            target="_blank"
-            rel="noopener"
+          <NavLink
+            href="/#contacto"
             onClick={handleNavClick}
             className="bg-primary px-6 py-3.5 rounded-lg font-body-md text-sm font-semibold hover:bg-primary-hover transition-colors text-center text-knockout-page"
           >
-            Consulta
-          </a>
+            Contacto
+          </NavLink>
         </div>
       </div>
       )}

@@ -16,9 +16,8 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  title: "Cara Sur Modular - Casas modulares",
-  description:
-    "Casas modulares de diseño contemporáneo, fabricadas en planta y entregadas llave en mano. Conocé nuestras líneas y cotizá la tuya.",
+  title: "Cotizá tu vivienda - Cara Sur Modular",
+  description: "Configurá y cotizá tu vivienda Cara Sur: línea, superficie, terminaciones y extras.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
