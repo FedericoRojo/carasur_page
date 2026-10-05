@@ -9,7 +9,10 @@ const CONTACT_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="bg-background border-t border-outline-variant/60 print:hidden">
+    <footer
+      id="contacto"
+      className="bg-background border-t border-outline-variant/60 scroll-mt-16 print:hidden"
+    >
       <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 flex flex-col md:flex-row items-center justify-between gap-8 font-body-md text-body-md">
         <div className="flex flex-col items-center md:items-start gap-2">
           <BrandLogo className="h-28" />

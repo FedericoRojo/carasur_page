@@ -5,6 +5,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { CheckboxField } from "@/components/ui/CheckboxField";
 import { Icon } from "@/components/ui/Icon";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
@@ -56,6 +57,10 @@ export function ConsultaForm({ catalog }: ConsultaFormProps) {
   const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [hasLand, setHasLand] = useState(false);
+  const [locality, setLocality] = useState("");
+  // `locality` no es un campo de `ContactFormData`, así que su error vive aparte del mapa general.
+  const [localityError, setLocalityError] = useState<string | null>(null);
 
   const quote = useMemo(() => (state ? calculateQuote(catalog, state) : null), [catalog, state]);
 
@@ -70,7 +75,11 @@ export function ConsultaForm({ catalog }: ConsultaFormProps) {
     event.preventDefault();
 
     const validation = validateContactForm(data);
-    if (Object.keys(validation).length > 0) {
+    // Si tiene terreno, la ubicación es obligatoria: sin no sabemos dónde es el trabajo.
+    const missingLocality = hasLand && !locality.trim();
+    setLocalityError(missingLocality ? "Ingresá la localidad o barrio del terreno." : null);
+
+    if (Object.keys(validation).length > 0 || missingLocality) {
       setErrors(validation);
       return;
     }
@@ -82,7 +91,12 @@ export function ConsultaForm({ catalog }: ConsultaFormProps) {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contact: data, state }),
+        body: JSON.stringify({
+          contact: data,
+          state,
+          hasLand: hasLand ? "si" : "no",
+          locality: hasLand ? locality.trim() : "",
+        }),
       });
       const body: ApiResponse = await response.json().catch(() => ({}));
 
@@ -162,6 +176,38 @@ export function ConsultaForm({ catalog }: ConsultaFormProps) {
                   hint="Te respondemos a esta casilla."
                   error={errors.email}
                 />
+
+                <div className="space-y-4">
+                  <CheckboxField
+                    id="has-land"
+                    checked={hasLand}
+                    onChange={(checked) => {
+                      setHasLand(checked);
+                      // Sin terreno no hay ubicación: limpiar para no arrastrar un dato viejo.
+                      if (!checked) {
+                        setLocality("");
+                        setLocalityError(null);
+                      }
+                      setSubmitError(null);
+                    }}
+                    title="¿Tenés terreno?"
+                    description="Si ya tenés el terreno donde querés instalar, contanos dónde está."
+                  />
+                  {hasLand && (
+                    <TextField
+                      label="¿Dónde está el terreno?"
+                      name="locality"
+                      value={locality}
+                      onChange={(event) => {
+                        setLocality(event.target.value);
+                        setLocalityError(null);
+                        setSubmitError(null);
+                      }}
+                      placeholder="Localidad o barrio"
+                      error={localityError ?? undefined}
+                    />
+                  )}
+                </div>
 
                 <TextArea
                   name="comments"
