@@ -6,6 +6,7 @@ import { COTIZADOR_PATH } from "@/lib/cotizador/routes";
 
 const HERO_IMAGE = "/Untitled design.png";
 
+
 export function Hero() {
   return (
     <section className="bg-white">
