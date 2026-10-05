@@ -4,13 +4,18 @@ import { useRouter, usePathname } from "next/navigation";
 import { useCallback } from "react";
 
 interface NavLinkProps {
-  href: string; // ej: "/#planos"
+  href: string;
   children: React.ReactNode;
   className?: string;
   onClick?: () => void;
 }
 
-export function NavLink({ href, children, className, onClick }: NavLinkProps) {
+export function NavLink({
+  href,
+  children,
+  className,
+  onClick,
+}: NavLinkProps) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -19,40 +24,48 @@ export function NavLink({ href, children, className, onClick }: NavLinkProps) {
       e.preventDefault();
 
       const url = new URL(href, window.location.origin);
-      const hash = url.hash; // "#planos"
-      const targetPath = url.pathname; // "/"
+      const targetPath = url.pathname;
+      const hash = url.hash;
+
+      // No hay hash: navegación normal
+      if (!hash) {
+        onClick?.();
+        router.push(href);
+        return;
+      }
 
       const scrollToElement = () => {
-        const element = document.querySelector(hash);
-        if (element) {
-          element.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        const id = hash.slice(1);
+        const element = document.getElementById(id);
+
+        if (!element) return;
+
+        element.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
       };
 
-      // Si estamos en la misma página (pathname coincide), solo hacemos scroll
-      if (pathname === targetPath || (targetPath === "/" && pathname === "/")) {
+      // Estamos en la página destino
+      if (pathname === targetPath) {
         scrollToElement();
-        // Actualizar hash sin recargar (para que se pueda compartir/copiar URL)
+
+        // Actualizamos la URL sin recargar
         if (window.location.hash !== hash) {
-          history.pushState(null, "", hash);
+          window.history.pushState(null, "", hash);
         }
       } else {
-        // Navegamos a la página y el scroll ocurrirá al cargar (por scroll-mt-4 en las secciones)
+        // Primero navegamos y luego buscamos el elemento
         router.push(href);
       }
 
-      // Call optional external onClick (e.g., to close mobile menu)
       onClick?.();
     },
     [href, pathname, router, onClick]
   );
 
   return (
-    <a
-      href={href}
-      onClick={handleClick}
-      className={className}
-    >
+    <a href={href} onClick={handleClick} className={className}>
       {children}
     </a>
   );
