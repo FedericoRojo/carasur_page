@@ -21,6 +21,9 @@ export function SiteHeader() {
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
+  const closeMenu = useCallback(() => {
+    setIsOpen(false);
+  }, []);
 
   // Handle scroll effect on header
   useEffect(() => {
@@ -40,7 +43,7 @@ export function SiteHeader() {
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, closeMenu]);
 
   // Focus trap and restore focus on close
   useEffect(() => {
@@ -70,11 +73,7 @@ export function SiteHeader() {
     if (e.target === e.currentTarget) {
       closeMenu();
     }
-  }, []);
-
-  const closeMenu = useCallback(() => {
-    setIsOpen(false);
-  }, []);
+  }, [closeMenu]);
 
   const handleNavClick = useCallback(() => {
     closeMenu();

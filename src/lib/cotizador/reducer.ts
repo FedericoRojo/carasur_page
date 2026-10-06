@@ -1,4 +1,5 @@
 import { EXTRA_AREA, INITIAL_AREA } from "./constants";
+import { BATHROOM_CHARACTERISTIC_ID, BATHROOM_OPTION_IDS, normalizeBathrooms } from "./bathrooms";
 import { getCustomizableFeatures, isExtraIncluded } from "./selectors";
 import { LAST_STEP, PERSONALIZATION_STEP } from "./steps";
 import type { Catalog, CotizadorState, ExtraSelection, Id, StepNumber } from "./types";
@@ -24,6 +25,7 @@ export function createInitialState(catalog: Catalog, lineId: Id = catalog.defaul
     featureIndex: 0,
     lineId,
     area: initialArea,
+    bathrooms: 1,
     upgrades: {},
     extras: Object.fromEntries(
       catalog.extras.map((extra): [Id, ExtraSelection] => [
@@ -51,9 +53,23 @@ export function cotizadorReducer(
       };
 
     case "setArea":
-      return { ...state, area: Math.max(catalog.surfaceConfig.minValue, action.area) };
+      {
+        const area = Math.max(catalog.surfaceConfig.minValue, action.area);
+        return {
+          ...state,
+          area,
+          bathrooms: normalizeBathrooms(state.bathrooms, area),
+          featureIndex: Math.min(state.featureIndex, lastPersonalizationIndex(catalog, state.lineId, area)),
+        };
+      }
 
     case "selectFeatureOption": {
+      if (action.characteristicId === BATHROOM_CHARACTERISTIC_ID) {
+        const bathrooms =
+          action.optionId === BATHROOM_OPTION_IDS.three ? 3 :
+          action.optionId === BATHROOM_OPTION_IDS.two ? 2 : 1;
+        return { ...state, bathrooms: normalizeBathrooms(bathrooms, state.area) };
+      }
       const feature = getCustomizableFeatures(catalog, state.lineId).find(
         (candidate) => candidate.characteristic.id === action.characteristicId,
       );
@@ -82,7 +98,10 @@ export function cotizadorReducer(
       return moveToStep(state, action.step, 0);
 
     case "goToNextStep":
-      if (state.step === PERSONALIZATION_STEP && state.featureIndex < lastFeatureIndex(catalog, state.lineId)) {
+      if (
+        state.step === PERSONALIZATION_STEP &&
+        state.featureIndex < lastPersonalizationIndex(catalog, state.lineId, state.area)
+      ) {
         return { ...state, featureIndex: state.featureIndex + 1 };
       }
       return moveToStep(state, state.step + 1, 0);
@@ -93,13 +112,17 @@ export function cotizadorReducer(
       }
       // Al retroceder hacia Personalización se aterriza en su última característica.
       const previous = state.step - 1;
-      return moveToStep(state, previous, previous === PERSONALIZATION_STEP ? lastFeatureIndex(catalog, state.lineId) : 0);
+      return moveToStep(
+        state,
+        previous,
+        previous === PERSONALIZATION_STEP ? lastPersonalizationIndex(catalog, state.lineId, state.area) : 0,
+      );
     }
 
     case "goToFeature":
       return {
         ...state,
-        featureIndex: Math.min(Math.max(action.index, 0), lastFeatureIndex(catalog, state.lineId)),
+        featureIndex: Math.min(Math.max(action.index, 0), lastPersonalizationIndex(catalog, state.lineId, state.area)),
       };
 
     case "restore":
@@ -122,8 +145,9 @@ function restoreState(catalog: Catalog, state: CotizadorState): CotizadorState {
   return {
     ...initial,
     ...state,
+    bathrooms: normalizeBathrooms(state.bathrooms, state.area),
     step,
-    featureIndex: Math.min(state.featureIndex, lastFeatureIndex(catalog, state.lineId)),
+    featureIndex: Math.min(state.featureIndex, lastPersonalizationIndex(catalog, state.lineId, state.area)),
     // Los extras que se hayan agregado al catálogo desde que se guardó entran con sus valores
     // por defecto; los que ya no existen quedan como claves sueltas, y el pricing las ignora.
     extras: { ...initial.extras, ...state.extras },
@@ -135,8 +159,8 @@ function moveToStep(state: CotizadorState, step: number, featureIndex: number): 
   return { ...state, step: step as StepNumber, featureIndex };
 }
 
-function lastFeatureIndex(catalog: Catalog, lineId: Id): number {
-  return Math.max(0, getCustomizableFeatures(catalog, lineId).length - 1);
+function lastPersonalizationIndex(catalog: Catalog, lineId: Id, area: number): number {
+  return Math.max(0, getCustomizableFeatures(catalog, lineId, area).length - 1);
 }
 
 function updateExtra(state: CotizadorState, extraId: Id, changes: Partial<ExtraSelection>): CotizadorState {

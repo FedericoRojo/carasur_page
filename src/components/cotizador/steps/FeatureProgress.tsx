@@ -22,6 +22,7 @@ interface FeatureProgressProps {
 
 /** Progreso interno de Personalización: un segmento por característica, clickeable para saltar a ella. */
 export function FeatureProgress({ features, currentIndex, onSelect }: FeatureProgressProps) {
+  const itemCount = features.length;
   const statusOf = (index: number): StepStatus => {
     if (index === currentIndex) return "active";
     return index < currentIndex ? "completed" : "upcoming";
@@ -30,9 +31,9 @@ export function FeatureProgress({ features, currentIndex, onSelect }: FeaturePro
   return (
     <nav aria-label="Características a personalizar" className="space-y-3">
       <span className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider block">
-        Característica {currentIndex + 1} de {features.length}
+        Característica {currentIndex + 1} de {itemCount}
       </span>
-      <ol className="grid gap-2" style={{ gridTemplateColumns: `repeat(${features.length}, minmax(0, 1fr))` }}>
+      <ol className="grid gap-2" style={{ gridTemplateColumns: `repeat(${itemCount}, minmax(0, 1fr))` }}>
         {features.map((feature, index) => {
           const status = statusOf(index);
           return (

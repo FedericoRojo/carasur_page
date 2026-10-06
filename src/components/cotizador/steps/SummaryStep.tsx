@@ -84,7 +84,11 @@ export function SummaryStep() {
             </ul>
           </SummarySection>
 
-          <PendingItemsBox number={4} items={quote.pendingUpgrades} />
+          <SummarySection number={4} title="Baños">
+            <p className="text-sm text-on-surface">{quote.bathrooms} {quote.bathrooms === 1 ? "baño incluido" : "baños incluidos sin costo adicional"}{quote.bathrooms === 3 ? " (el tercero es toilette)" : ""}</p>
+          </SummarySection>
+
+          <PendingItemsBox number={5} items={quote.pendingUpgrades} />
         </div>
 
         <div className="border-t-2 border-primary" />

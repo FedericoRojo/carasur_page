@@ -9,12 +9,15 @@ interface OptionCardProps {
   option: Option;
   /** `true` si es la opción que la línea trae de serie; las demás se presupuestan en el anteproyecto. */
   included: boolean;
+  /** `true` para opciones especiales que no tienen costo adicional, como baños. */
+  noAdditionalCost?: boolean;
   selected: boolean;
   onSelect: () => void;
 }
 
 /** Una opción elegible de una característica, dentro de un grupo de elección única. */
-export function OptionCard({ option, included, selected, onSelect }: OptionCardProps) {
+export function OptionCard({ option, included, noAdditionalCost = false, selected, onSelect }: OptionCardProps) {
+  const includedOrFree = included || noAdditionalCost;
   return (
     <button
       type="button"
@@ -47,8 +50,8 @@ export function OptionCard({ option, included, selected, onSelect }: OptionCardP
       </div>
       <p className="text-xs text-on-surface-variant mt-1 leading-relaxed flex-1">{option.description}</p>
 
-      <Tag variant={included ? "included" : "pending"} className="mt-4 self-start">
-        {included ? "Incluido de serie" : "A presupuestar"}
+      <Tag variant={includedOrFree ? "included" : "pending"} className="mt-4 self-start">
+        {included ? "Incluido de serie" : noAdditionalCost ? "Sin costo adicional" : "A presupuestar"}
       </Tag>
     </button>
   );

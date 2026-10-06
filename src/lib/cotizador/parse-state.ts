@@ -1,3 +1,4 @@
+import { normalizeBathrooms } from "./bathrooms";
 import type { CotizadorState, ExtraSelection, StepNumber } from "./types";
 
 const STEPS: readonly StepNumber[] = [1, 2, 3, 4, 5];
@@ -23,9 +24,14 @@ export function parseCotizadorState(payload: unknown): CotizadorState | null {
     featureIndex: wholeNumber(raw.featureIndex, 0),
     lineId,
     area: positiveNumber(raw.area),
+    bathrooms: normalizeBathrooms(numberValue(raw.bathrooms, 1), positiveNumber(raw.area)),
     upgrades: stringRecord(raw.upgrades),
     extras: extrasRecord(raw.extras),
   };
+}
+
+function numberValue(value: unknown, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
 function extrasRecord(payload: unknown): Record<string, ExtraSelection> {

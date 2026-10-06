@@ -33,6 +33,7 @@ export function FeatureGroup({ feature, options, selectedOptionId, onSelect }: F
             key={option.id}
             option={option}
             included={option.id === feature.option.id}
+            noAdditionalCost={feature.noAdditionalCost}
             selected={option.id === selectedOptionId}
             onSelect={() => onSelect(option.id)}
           />

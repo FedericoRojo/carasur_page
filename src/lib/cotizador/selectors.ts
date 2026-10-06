@@ -1,4 +1,5 @@
 import { AREA_PRESETS_COUNT } from "./constants";
+import { BATHROOM_CHARACTERISTIC_ID, BATHROOM_OPTION_IDS, maxBathroomsForArea } from "./bathrooms";
 import type { Catalog, Extra, Id, IncludedFeature, Line, Option, SurfaceConfig } from "./types";
 
 export function findLine(catalog: Catalog, lineId: Id): Line {
@@ -13,7 +14,7 @@ export function lineTitle(line: Line): string {
 }
 
 /** Opciones que vienen de serie en la línea, en el orden de las características. */
-export function getIncludedFeatures(catalog: Catalog, lineId: Id): IncludedFeature[] {
+export function getIncludedFeatures(catalog: Catalog, lineId: Id, area?: number): IncludedFeature[] {
   const features: IncludedFeature[] = [];
 
   for (const characteristic of catalog.characteristics) {
@@ -30,11 +31,50 @@ export function getIncludedFeatures(catalog: Catalog, lineId: Id): IncludedFeatu
     features.push({ characteristic, option, customizable: lineCharacteristic.showInCotizador });
   }
 
+  if (area !== undefined && maxBathroomsForArea(area) > 1) {
+    features.push({
+      characteristic: {
+        id: BATHROOM_CHARACTERISTIC_ID,
+        title: "Baños",
+        description: "Cantidad de baños incluidos en la vivienda.",
+        active: true,
+      },
+      option: {
+        id: BATHROOM_OPTION_IDS.one,
+        characteristicId: BATHROOM_CHARACTERISTIC_ID,
+        title: "1 baño",
+        description: "Incluido sin costo adicional.",
+        active: true,
+      },
+      customizable: true,
+      noAdditionalCost: true,
+    });
+  }
+
   return features;
 }
 
 /** Opciones a las que se puede mejorar una característica (todas menos la incluida). */
-export function getUpgradeAlternatives(catalog: Catalog, feature: IncludedFeature): Option[] {
+export function getUpgradeAlternatives(catalog: Catalog, feature: IncludedFeature, area?: number): Option[] {
+  if (feature.characteristic.id === BATHROOM_CHARACTERISTIC_ID) {
+    const alternatives: Option[] = [
+      {
+        id: BATHROOM_OPTION_IDS.two,
+        characteristicId: BATHROOM_CHARACTERISTIC_ID,
+        title: "2 baños",
+        description: "Sin costo adicional.",
+        active: true,
+      },
+    ];
+    if (area !== undefined && maxBathroomsForArea(area) >= 3) alternatives.push({
+        id: BATHROOM_OPTION_IDS.three,
+        characteristicId: BATHROOM_CHARACTERISTIC_ID,
+        title: "3 baños",
+        description: "Sin costo adicional. El tercero es toilette.",
+        active: true,
+      });
+    return alternatives;
+  }
   return catalog.options.filter(
     (option) =>
       option.characteristicId === feature.characteristic.id && option.id !== feature.option.id,
@@ -42,12 +82,13 @@ export function getUpgradeAlternatives(catalog: Catalog, feature: IncludedFeatur
 }
 
 /** Todas las opciones elegibles de una característica, empezando por la de serie. */
-export function getFeatureOptions(catalog: Catalog, feature: IncludedFeature): Option[] {
-  return [feature.option, ...getUpgradeAlternatives(catalog, feature)];
+export function getFeatureOptions(catalog: Catalog, feature: IncludedFeature, area?: number): Option[] {
+  return [feature.option, ...getUpgradeAlternatives(catalog, feature, area)];
 }
 
-export function getCustomizableFeatures(catalog: Catalog, lineId: Id): IncludedFeature[] {
-  return getIncludedFeatures(catalog, lineId).filter((feature) => feature.customizable);
+export function getCustomizableFeatures(catalog: Catalog, lineId: Id, area?: number): IncludedFeature[] {
+  const features = getIncludedFeatures(catalog, lineId, area).filter((feature) => feature.customizable);
+  return features;
 }
 
 export function isExtraIncluded(catalog: Catalog, lineId: Id, extraId: Id): boolean {
@@ -59,9 +100,9 @@ export function getIncludedExtras(catalog: Catalog, lineId: Id): Extra[] {
 }
 
 /** Todo lo que la línea trae de serie (terminaciones + extras incluidos), como textos. */
-export function getStandardEquipment(catalog: Catalog, lineId: Id): string[] {
+export function getStandardEquipment(catalog: Catalog, lineId: Id, area?: number): string[] {
   return [
-    ...getIncludedFeatures(catalog, lineId).map((feature) => feature.option.title),
+    ...getIncludedFeatures(catalog, lineId, area).map((feature) => feature.option.title),
     ...getIncludedExtras(catalog, lineId).map((extra) => extra.title),
   ];
 }

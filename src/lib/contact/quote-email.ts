@@ -48,6 +48,7 @@ function quoteLines(quote: Quote): string[] {
     "COTIZACIÓN",
     `Línea: ${lineTitle(quote.line)}`,
     `Superficie: ${formatArea(quote.area)}`,
+    `Baños: ${quote.bathrooms}${quote.bathrooms === 3 ? " (el tercero es toilette)" : ""}`,
     `Cálculo base: ${getBaseCalculationLabel(quote)} = ${formatBasePrice(quote, "A presupuestar")}`,
     `Equipamiento de serie incluido:\n${bullets(standardEquipment)}`,
     `Extras con precio:\n${bullets(pricedExtras)}`,

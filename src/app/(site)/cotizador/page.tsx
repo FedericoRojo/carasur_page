@@ -12,9 +12,6 @@ export const metadata: Metadata = {
 export default async function CotizadorPage({ searchParams }: PageProps<"/cotizador">) {
   const catalog = await getCotizadorCatalog();
   const requested = (await searchParams)[LINE_PARAM];
-
-  // Desde la landing se llega con `?linea=<id>`: si la línea existe, el cotizador arranca con
-  // ella elegida. Un id desconocido se ignora y queda la línea por defecto.
   const initialLineId = catalog.lines.find((line) => line.id === requested)?.id;
 
   return <Cotizador key={initialLineId} catalog={catalog} initialLineId={initialLineId} />;

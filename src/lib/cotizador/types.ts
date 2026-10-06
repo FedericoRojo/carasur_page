@@ -5,6 +5,7 @@
  */
 
 export type Id = string;
+export type BathroomCount = 1 | 2 | 3;
 
 export interface Line {
   id: Id;
@@ -92,6 +93,7 @@ export interface CotizadorState {
   featureIndex: number;
   lineId: Id;
   area: number;
+  bathrooms: BathroomCount;
   /** characteristicId → optionId elegida como mejora. Sin entrada = queda la opción de serie. */
   upgrades: Record<Id, Id>;
   extras: Record<Id, ExtraSelection>;
@@ -103,6 +105,8 @@ export interface IncludedFeature {
   characteristic: Characteristic;
   option: Option;
   customizable: boolean;
+  /** La selección no agrega costo y no debe aparecer como pendiente de presupuesto. */
+  noAdditionalCost?: boolean;
 }
 
 export interface PricedExtra {
@@ -120,6 +124,7 @@ export interface PendingUpgrade {
 export interface Quote {
   line: Line;
   area: number;
+  bathrooms: BathroomCount;
   /** `null` cuando la línea no tiene precio por m². */
   basePrice: number | null;
   includedFeatures: IncludedFeature[];

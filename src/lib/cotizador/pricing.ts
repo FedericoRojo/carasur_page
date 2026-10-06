@@ -2,8 +2,10 @@ import {
   findLine,
   getIncludedExtras,
   getIncludedFeatures,
+  getFeatureOptions,
   isExtraIncluded,
 } from "./selectors";
+import { BATHROOM_CHARACTERISTIC_ID, BATHROOM_OPTION_IDS } from "./bathrooms";
 import type { Catalog, CotizadorState, Extra, PendingUpgrade, PricedExtra, Quote } from "./types";
 
 export function getExtraSubtotal(extra: Extra, area: number): number {
@@ -30,11 +32,19 @@ export function calculateQuote(catalog: Catalog, state: CotizadorState): Quote {
     return option ? [{ characteristic, option }] : [];
   });
 
+  const includedFeatures = getIncludedFeatures(catalog, line.id, state.area).map((feature) => {
+    if (feature.characteristic.id !== BATHROOM_CHARACTERISTIC_ID) return feature;
+    const optionId = state.bathrooms === 3 ? BATHROOM_OPTION_IDS.three : state.bathrooms === 2 ? BATHROOM_OPTION_IDS.two : BATHROOM_OPTION_IDS.one;
+    const option = getFeatureOptions(catalog, feature, state.area).find((candidate) => candidate.id === optionId);
+    return option ? { ...feature, option } : feature;
+  });
+
   return {
     line,
     area: state.area,
+    bathrooms: state.bathrooms,
     basePrice,
-    includedFeatures: getIncludedFeatures(catalog, line.id),
+    includedFeatures,
     includedExtras: getIncludedExtras(catalog, line.id),
     pricedExtras,
     extrasTotal,
