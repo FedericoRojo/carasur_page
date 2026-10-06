@@ -35,7 +35,7 @@ export function AdminSidebar({ open, onClose }: { open: boolean; onClose: () => 
       )}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-outline-variant/70 bg-surface-container-lowest transition-transform lg:static lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 flex h-screen w-72 -translate-x-full flex-col border-r border-outline-variant/70 bg-surface-container-lowest transition-transform lg:translate-x-0",
           open && "translate-x-0",
         )}
         aria-label="Navegación administrativa"
@@ -53,7 +53,7 @@ export function AdminSidebar({ open, onClose }: { open: boolean; onClose: () => 
             <Icon name="close" />
           </button>
         </div>
-        <nav className="flex-1 space-y-1 p-4">
+        <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto p-4">
           <p className="mb-3 px-3 text-xs font-bold uppercase tracking-[0.16em] text-outline">Contenido</p>
           {NAV_ITEMS.map((item) => {
             const active = pathname === item.href;

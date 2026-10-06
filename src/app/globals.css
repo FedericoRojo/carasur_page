@@ -168,3 +168,15 @@
 .animate-slide-down {
   animation: slide-down 250ms ease-out forwards;
 }
+
+/* Sonner places its close button on the leading edge by default. In the admin,
+ * keep the discreet close control inside the notification's trailing edge. */
+[data-sonner-toaster][dir='ltr'] {
+  --toast-close-button-start: unset !important;
+  --toast-close-button-end: 0 !important;
+  --toast-close-button-transform: translate(-35%, -35%) !important;
+}
+
+[data-sonner-toast][data-styled='true'] {
+  padding-right: 40px !important;
+}

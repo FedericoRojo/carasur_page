@@ -1,93 +1,56 @@
 "use client";
 
-import { useState } from "react";
-
+import { useEffect, useState } from "react";
+import * as AlertDialog from "@radix-ui/react-alert-dialog";
+import { toast } from "sonner";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { CharacteristicForm } from "@/components/admin/CharacteristicForm";
+import { OptionForm } from "@/components/admin/OptionForm";
+import { ConfirmActionDialog } from "@/components/admin/ConfirmActionDialog";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Icon } from "@/components/ui/Icon";
-import { getAdminCharacteristics, getAdminOptions } from "@/lib/admin/services";
+import { getAdminCatalog, setCharacteristicActive, setOptionActive } from "@/lib/admin/services";
+import type { Catalog, Characteristic, Option } from "@/lib/cotizador/types";
 
 export default function CaracteristicasPage() {
-  const characteristics = getAdminCharacteristics();
-  const options = getAdminOptions();
-  const [selectedId, setSelectedId] = useState(characteristics[0]?.id ?? "");
-  const selected = characteristics.find((item) => item.id === selectedId);
-  const selectedOptions = options.filter((option) => option.characteristicId === selectedId);
-
-  return (
-    <div className="mx-auto max-w-6xl">
-      <AdminPageHeader
-        title="Características"
-        description="Seleccioná una característica para administrar las opciones que el cliente puede elegir."
-      />
-      <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
-        <Card className="h-fit p-2">
-          <p className="px-3 pb-2 pt-2 text-xs font-bold uppercase tracking-wider text-outline">Características</p>
-          <div className="space-y-1">
-            {characteristics.map((characteristic) => {
-              const active = characteristic.id === selectedId;
-              const optionCount = options.filter((option) => option.characteristicId === characteristic.id).length;
-              return (
-                <button
-                  key={characteristic.id}
-                  type="button"
-                  onClick={() => setSelectedId(characteristic.id)}
-                  className={`flex w-full items-center justify-between rounded px-3 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                    active ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container"
-                  }`}
-                  aria-pressed={active}
-                >
-                  <span className="font-semibold">{characteristic.title}</span>
-                  <span className="text-xs font-bold">{optionCount}</span>
-                </button>
-              );
-            })}
-          </div>
-        </Card>
-
-        <Card className="p-5 sm:p-6">
-          {selected ? (
-            <>
-              <div className="flex flex-col gap-3 border-b border-outline-variant/60 pb-5 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h2 className="font-headline-sm text-2xl font-semibold text-ink">{selected.title}</h2>
-                    <span className="rounded bg-positive-surface px-2 py-1 text-xs font-bold text-positive-strong">
-                      {selected.active ? "Activa" : "Inactiva"}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm text-on-surface-variant">{selected.description || "Sin descripción cargada."}</p>
-                </div>
-                <button type="button" className="flex items-center gap-2 self-start rounded border border-outline px-3 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary">
-                  <Icon name="edit" className="text-lg" /> Editar
-                </button>
-              </div>
-              <div className="mt-5">
-                <div className="mb-3 flex items-center justify-between">
-                  <h3 className="font-semibold text-ink">Opciones</h3>
-                  <button type="button" className="flex items-center gap-1 rounded px-2 py-1 text-sm font-semibold text-primary-strong hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary">
-                    <Icon name="add" className="text-lg" /> Nueva opción
-                  </button>
-                </div>
-                <div className="space-y-2">
-                  {selectedOptions.map((option) => (
-                    <div key={option.id} className="flex items-center justify-between gap-4 rounded border border-outline-variant/60 px-4 py-3">
-                      <div>
-                        <p className="font-semibold text-ink">{option.title}</p>
-                        <p className="mt-1 text-sm text-on-surface-variant">{option.description || "Sin descripción cargada."}</p>
-                      </div>
-                      <span className="shrink-0 text-xs font-bold text-outline">{option.active ? "Activa" : "Inactiva"}</span>
-                    </div>
-                  ))}
-                  {selectedOptions.length === 0 && <p className="rounded bg-surface-container px-4 py-4 text-sm text-on-surface-variant">Todavía no hay opciones para esta característica.</p>}
-                </div>
-              </div>
-            </>
-          ) : (
-            <p className="text-sm text-on-surface-variant">Seleccioná una característica.</p>
-          )}
-        </Card>
-      </div>
+  const [catalog, setCatalog] = useState<Catalog>(() => getAdminCatalog());
+  const [selectedId, setSelectedId] = useState(() => getAdminCatalog().characteristics[0]?.id ?? "");
+  const [editingCharacteristic, setEditingCharacteristic] = useState<Characteristic>();
+  const [creatingCharacteristic, setCreatingCharacteristic] = useState(false);
+  const [editingOption, setEditingOption] = useState<Option>();
+  const [creatingOption, setCreatingOption] = useState(false);
+  const [optionToDeactivate, setOptionToDeactivate] = useState<Option>();
+  useEffect(() => {
+    const timer = window.setTimeout(() => setCatalog(getAdminCatalog()), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const refresh = () => setCatalog(getAdminCatalog());
+  const selected = catalog.characteristics.find((item) => item.id === selectedId);
+  if (creatingCharacteristic || editingCharacteristic) {
+    return <CharacteristicForm characteristic={editingCharacteristic} onSaved={(saved) => { refresh(); setSelectedId(saved.id); setCreatingCharacteristic(false); setEditingCharacteristic(undefined); }} />;
+  }
+  if (!selected) return <div className="mx-auto max-w-6xl"><AdminPageHeader title="Características" description="Administrá las características y opciones del cotizador." action={<Button leadingIcon="add" className="px-4 py-3" onClick={() => setCreatingCharacteristic(true)}>Nueva característica</Button>} /><Card className="p-6 text-sm text-on-surface-variant">Todavía no hay características cargadas.</Card></div>;
+  const options = catalog.options.filter((item) => item.characteristicId === selected.id);
+  const toggleCharacteristic = () => {
+    try { setCharacteristicActive(selected.id, !selected.active); refresh(); toast.success(selected.active ? "Característica desactivada." : "Característica activada."); } catch (error) { toast.error(error instanceof Error ? error.message : "No se pudo actualizar la característica."); }
+  };
+  const toggleOption = (option: Option) => {
+    if (option.active) {
+      setOptionToDeactivate(option);
+      return;
+    }
+    setOptionActive(option.id, true);
+    refresh();
+    toast.success("Opción activada.");
+  };
+  return <div className="mx-auto max-w-6xl">
+    <AdminPageHeader title="Características" description="Administrá las características y opciones que el cliente puede elegir." action={<Button leadingIcon="add" className="px-4 py-3" onClick={() => setCreatingCharacteristic(true)}>Nueva característica</Button>} />
+    <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
+      <Card className="h-fit p-2"><p className="px-3 pb-2 pt-2 text-xs font-bold uppercase tracking-wider text-outline">Características</p><div className="space-y-1">{catalog.characteristics.map((item) => <button key={item.id} type="button" onClick={() => { setSelectedId(item.id); setEditingOption(undefined); setCreatingOption(false); }} className={`flex w-full items-center justify-between rounded px-3 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-primary ${item.id === selectedId ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container"}`} aria-pressed={item.id === selectedId}><span className="font-semibold">{item.title}</span><span className="text-xs font-bold">{catalog.options.filter((option) => option.characteristicId === item.id).length}</span></button>)}</div></Card>
+      <Card className="p-5 sm:p-6"><div className="flex flex-col gap-3 border-b border-outline-variant/60 pb-5 sm:flex-row sm:items-start sm:justify-between"><div><div className="flex flex-wrap items-center gap-3"><h2 className="font-headline-sm text-2xl font-semibold text-ink">{selected.title}</h2><span className={`rounded px-2 py-1 text-xs font-bold ${selected.active ? "bg-positive-surface text-positive-strong" : "bg-secondary-container text-secondary"}`}>{selected.active ? "Activa" : "Inactiva"}</span></div><p className="mt-2 text-sm text-on-surface-variant">{selected.description || "Sin descripción cargada."}</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" leadingIcon="edit" className="px-3 py-2" onClick={() => setEditingCharacteristic(selected)}>Editar</Button><AlertDialog.Root><AlertDialog.Trigger asChild><Button variant="outline" leadingIcon={selected.active ? "visibility_off" : "visibility"} className="px-3 py-2">{selected.active ? "Desactivar" : "Activar"}</Button></AlertDialog.Trigger><AlertDialog.Portal><AlertDialog.Overlay className="fixed inset-0 z-50 bg-ink/40" /><AlertDialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-outline-variant/60 bg-surface-container-lowest p-6 shadow-xl"><AlertDialog.Title className="font-headline-sm text-xl font-semibold text-ink">{selected.active ? "¿Desactivar característica?" : "¿Activar característica?"}</AlertDialog.Title><AlertDialog.Description className="mt-2 text-sm text-on-surface-variant">{selected.active ? "Las relaciones existentes se conservarán." : "Volverá a estar disponible para nuevas configuraciones."}</AlertDialog.Description><div className="mt-6 flex justify-end gap-3"><AlertDialog.Cancel asChild><Button variant="outline" className="px-4 py-3">Cancelar</Button></AlertDialog.Cancel><AlertDialog.Action asChild><Button onClick={toggleCharacteristic} className="px-4 py-3">{selected.active ? "Desactivar" : "Activar"}</Button></AlertDialog.Action></div></AlertDialog.Content></AlertDialog.Portal></AlertDialog.Root></div></div>
+        <div className="mt-5"><div className="mb-3 flex items-center justify-between"><h3 className="font-semibold text-ink">Opciones</h3><Button variant="outline" leadingIcon="add" className="px-3 py-2" onClick={() => { setCreatingOption(true); setEditingOption(undefined); }}>Nueva opción</Button></div>{creatingOption && <OptionForm characteristicId={selected.id} onSaved={() => { refresh(); setCreatingOption(false); }} />}{editingOption && <OptionForm characteristicId={selected.id} option={editingOption} onSaved={() => { refresh(); setEditingOption(undefined); }} />}<div className="space-y-2">{options.map((option) => <div key={option.id} className="flex flex-col gap-3 rounded border border-outline-variant/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"><div><div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-ink">{option.title}</p><span className={`rounded px-2 py-1 text-xs font-bold ${option.active ? "bg-positive-surface text-positive-strong" : "bg-secondary-container text-secondary"}`}>{option.active ? "Activa" : "Inactiva"}</span></div><p className="mt-1 text-sm text-on-surface-variant">{option.description || "Sin descripción cargada."}</p></div><div className="flex shrink-0 gap-2"><Button variant="outline" leadingIcon="edit" className="px-3 py-2" onClick={() => { setEditingOption(option); setCreatingOption(false); }}>Editar</Button><Button variant="outline" leadingIcon={option.active ? "visibility_off" : "visibility"} className="px-3 py-2" onClick={() => toggleOption(option)}>{option.active ? "Desactivar" : "Activar"}</Button></div></div>)}{options.length === 0 && <p className="rounded bg-surface-container px-4 py-4 text-sm text-on-surface-variant">Todavía no hay opciones para esta característica.</p>}</div></div>
+        <ConfirmActionDialog open={Boolean(optionToDeactivate)} onOpenChange={(open) => { if (!open) setOptionToDeactivate(undefined); }} title="¿Desactivar opción?" description="La opción seguirá existiendo y sus relaciones actuales se conservarán." confirmLabel="Desactivar" onConfirm={() => { if (optionToDeactivate) { setOptionActive(optionToDeactivate.id, false); refresh(); toast.success("Opción desactivada."); } setOptionToDeactivate(undefined); }} />
+      </Card>
     </div>
-  );
+  </div>;
 }
