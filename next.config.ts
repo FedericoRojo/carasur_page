@@ -5,11 +5,11 @@ import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 initOpenNextCloudflareForDev();
 
 /**
- * Content Security Policy. Arranca en modo "solo avisar" (`Report-Only`): el navegador registra en
- * la consola cada recurso que la política bloquearía, pero no bloquea nada. Cuando el sitio y el
- * panel no muestren violaciones, pasar `ENFORCE_CSP` a `true`.
+ * Content Security Policy. En `true` el navegador bloquea lo que la política no permite. En `false`
+ * va como `Report-Only`: registra en la consola cada recurso que bloquearía, pero no bloquea nada.
+ * Si tras un cambio algo deja de cargar, volver a `false` mientras se ajusta la política.
  */
-const ENFORCE_CSP = false;
+const ENFORCE_CSP = true;
 
 /**
  * Dominios desde los que se cargan imágenes: el bucket público de R2 (`PUBLIC_R2_URL` en
