@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { Icon } from "@/components/ui/Icon";
+import { logoutAdmin } from "@/lib/admin/api-client";
 import { cn } from "@/lib/cn";
 
 const NAV_ITEMS = [
@@ -17,6 +18,13 @@ const NAV_ITEMS = [
 
 export function AdminSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  async function handleLogout() {
+    await logoutAdmin();
+    router.replace("/admin/login");
+  }
+
   return (
     <>
       {open && (
@@ -76,14 +84,14 @@ export function AdminSidebar({ open, onClose }: { open: boolean; onClose: () => 
             <Icon name="open_in_new" className="text-xl" />
             Ver sitio
           </Link>
-          {/* La sesión la maneja Cloudflare Access; este endpoint cierra la sesión de Access. */}
-          <a
-            href="/cdn-cgi/access/logout"
+          <button
+            type="button"
+            onClick={handleLogout}
             className="flex w-full items-center gap-3 rounded px-3 py-3 text-left text-sm font-semibold text-on-surface-variant hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary"
           >
             <Icon name="logout" className="text-xl" />
             Cerrar sesión
-          </a>
+          </button>
         </div>
       </aside>
     </>

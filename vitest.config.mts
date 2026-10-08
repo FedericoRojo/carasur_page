@@ -38,8 +38,8 @@ export default defineConfig(async () => {
                 bindings: {
                   TEST_MIGRATIONS: migrations,
                   ADMIN_EMAIL: "admin@carasur.test",
-                  ACCESS_TEAM_DOMAIN: "carasur.cloudflareaccess.com",
-                  ACCESS_AUD: "test-audience",
+                  ADMIN_PASSWORD: "test-password",
+                  SESSION_SECRET: "test-session-secret-0123456789abcdef",
                   PUBLIC_R2_URL: "https://assets.carasur.test",
                 },
               },

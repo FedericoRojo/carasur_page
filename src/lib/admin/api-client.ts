@@ -70,6 +70,28 @@ async function handleResponse<T>(response: Response, defaultErrorMessage: string
   return response.json() as Promise<T>;
 }
 
+export async function loginAdmin(email: string, password: string): Promise<void> {
+  const response = await fetch("/api/admin/session", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  await handleResponse<unknown>(response, "No se pudo iniciar sesión.");
+}
+
+export async function logoutAdmin(): Promise<void> {
+  await fetch("/api/admin/session", { method: "DELETE" });
+}
+
+export async function hasAdminSession(): Promise<boolean> {
+  try {
+    const response = await fetch("/api/admin/session", { cache: "no-store" });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
 export async function fetchAdminCatalog(): Promise<Catalog> {
   const response = await fetch("/api/admin/catalog", { cache: "no-store" });
   return handleResponse<Catalog>(response, "No se pudo cargar el catálogo.");

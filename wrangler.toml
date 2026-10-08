@@ -23,8 +23,8 @@ bucket_name = "carasur-images"
 
 [vars]
 PUBLIC_R2_URL = "https://pub-9bbc0b85be094c1d95c1c121aa337c5d.r2.dev"
-ADMIN_EMAIL = "admin@carasur.com,fabrigonzalez171@gmail.com"
-ACCESS_TEAM_DOMAIN = "weathered-scene-ff08.cloudflareaccess.com"
+# Único admin del panel. ADMIN_PASSWORD y SESSION_SECRET son secrets: `wrangler secret put <NOMBRE>`
+# (en local van en `.dev.vars`).
+ADMIN_EMAIL = "admin@carasur.com"
 MAIL_FROM = "Cara Sur <onboarding@resend.dev>"
 MAIL_TO = "fabrigonzalez171@gmail.com"
-ACCESS_AUD ="b1a120aa10bf7636de5fab7c2acff7494c57f83dfd188bcc62e7e7bd872335e0"

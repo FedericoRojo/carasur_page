@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { jwtVerify, SignJWT } from "jose";
 
 import { getCloudflareBindings } from "@/db/env";
 import { CatalogError } from "@/services/catalog-errors";
@@ -12,15 +12,76 @@ export class AdminAuthorizationError extends Error {
   }
 }
 
-const jwksByDomain = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
+export const ADMIN_SESSION_COOKIE = "carasur_admin";
+export const ADMIN_SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 días, en segundos
+const SESSION_ALG = "HS256";
 
-function jwksFor(teamDomain: string) {
-  let jwks = jwksByDomain.get(teamDomain);
-  if (!jwks) {
-    jwks = createRemoteJWKSet(new URL(`https://${teamDomain}/cdn-cgi/access/certs`));
-    jwksByDomain.set(teamDomain, jwks);
+interface AdminAuthConfig {
+  email: string;
+  password: string;
+  secret: Uint8Array;
+}
+
+/** Falla cerrada: si falta el email, la contraseña o el secreto de sesión, no hay login posible. */
+async function getAdminAuthConfig(): Promise<AdminAuthConfig> {
+  const bindings = await getCloudflareBindings();
+  const email = bindings?.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = bindings?.ADMIN_PASSWORD;
+  const secret = bindings?.SESSION_SECRET;
+  if (!email || !password || !secret) {
+    throw new AdminAuthorizationError(403, "La autorización de administrador no está configurada.");
   }
-  return jwks;
+  return { email, password, secret: new TextEncoder().encode(secret) };
+}
+
+/** Compara en tiempo constante: HMAC de ambos valores con una clave efímera y comparación byte a byte. */
+async function timingSafeEqual(a: string, b: string): Promise<boolean> {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.generateKey({ name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const [macA, macB] = await Promise.all([
+    crypto.subtle.sign("HMAC", key, encoder.encode(a)),
+    crypto.subtle.sign("HMAC", key, encoder.encode(b)),
+  ]);
+  const bytesA = new Uint8Array(macA);
+  const bytesB = new Uint8Array(macB);
+  let diff = 0;
+  for (let i = 0; i < bytesA.length; i++) diff |= bytesA[i] ^ bytesB[i];
+  return diff === 0;
+}
+
+/** Valida las credenciales del único admin. Devuelve el email normalizado si son correctas. */
+export async function verifyAdminCredentials(email: string, password: string): Promise<string | null> {
+  const config = await getAdminAuthConfig();
+  const normalized = email.trim().toLowerCase();
+  const [emailOk, passwordOk] = await Promise.all([
+    timingSafeEqual(normalized, config.email),
+    timingSafeEqual(password, config.password),
+  ]);
+  return emailOk && passwordOk ? config.email : null;
+}
+
+export async function createAdminSessionToken(email: string): Promise<string> {
+  const { secret } = await getAdminAuthConfig();
+  return new SignJWT({})
+    .setProtectedHeader({ alg: SESSION_ALG })
+    .setSubject(email)
+    .setIssuedAt()
+    .setExpirationTime(`${ADMIN_SESSION_MAX_AGE}s`)
+    .sign(secret);
+}
+
+export function setAdminSessionCookie(response: NextResponse, request: NextRequest, token: string): void {
+  response.cookies.set(ADMIN_SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: new URL(request.url).protocol === "https:",
+    sameSite: "lax",
+    path: "/",
+    maxAge: ADMIN_SESSION_MAX_AGE,
+  });
+}
+
+export function clearAdminSessionCookie(response: NextResponse): void {
+  response.cookies.set(ADMIN_SESSION_COOKIE, "", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 0 });
 }
 
 /** Bypass explícito solo para desarrollo local; nunca se activa con NODE_ENV=production. */
@@ -31,9 +92,9 @@ function isDevBypassEnabled(): boolean {
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 /**
- * Defensa CSRF: Access inyecta el JWT a partir de su cookie, así que un sitio ajeno podría disparar
- * una mutación con la sesión del admin. Los navegadores siempre mandan `Origin` en requests que
- * mutan; si viene y no es el de esta app, se rechaza. Sin `Origin` (curl, tests) sigue valiendo el JWT.
+ * Defensa CSRF: la sesión viaja en una cookie, así que un sitio ajeno podría disparar una mutación
+ * con la sesión del admin. Los navegadores siempre mandan `Origin` en requests que mutan; si viene
+ * y no es el de esta app, se rechaza. Sin `Origin` (curl, tests) sigue valiendo la cookie.
  */
 function assertSameOrigin(request: NextRequest): void {
   if (SAFE_METHODS.has(request.method)) return;
@@ -44,42 +105,28 @@ function assertSameOrigin(request: NextRequest): void {
 }
 
 /**
- * Cloudflare Access protege /admin y /api/admin, pero la app vuelve a verificar:
- * firma del JWT (JWKS del team), audience, issuer, expiración y allowlist del único admin.
- * Falla cerrada: cualquier configuración faltante rechaza el request.
+ * Verifica la cookie de sesión del panel: firma HS256 con `SESSION_SECRET`, expiración y que el
+ * `sub` sea el email del único admin. Falla cerrada: cualquier configuración faltante rechaza el request.
  */
 export async function requireAdmin(request: NextRequest): Promise<void> {
   if (isDevBypassEnabled()) return;
   assertSameOrigin(request);
 
-  const token = request.headers.get("cf-access-jwt-assertion");
+  const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
   if (!token) throw new AdminAuthorizationError(401, "Se requiere autenticación de administrador.");
 
-  const bindings = await getCloudflareBindings();
-  const teamDomain = bindings?.ACCESS_TEAM_DOMAIN?.trim();
-  const audience = bindings?.ACCESS_AUD?.trim();
-  const adminEmails = (bindings?.ADMIN_EMAIL ?? "")
-    .split(",")
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean);
-  if (!teamDomain || !audience || adminEmails.length === 0) {
-    throw new AdminAuthorizationError(403, "La autorización de administrador no está configurada.");
-  }
+  const config = await getAdminAuthConfig();
 
-  let email: unknown;
+  let subject: unknown;
   try {
-    const { payload } = await jwtVerify(token, jwksFor(teamDomain), {
-      issuer: `https://${teamDomain}`,
-      audience,
-    });
-    email = payload.email;
-  } catch (error) {
-    console.error("Access JWT rechazado:", error instanceof Error ? `${error.name}: ${error.message}` : error);
+    const { payload } = await jwtVerify(token, config.secret, { algorithms: [SESSION_ALG] });
+    subject = payload.sub;
+  } catch {
     throw new AdminAuthorizationError(401, "La sesión de administrador no es válida.");
   }
 
-  if (typeof email !== "string" || !adminEmails.includes(email.trim().toLowerCase())) {
-    throw new AdminAuthorizationError(403, "La cuenta no está autorizada.");
+  if (typeof subject !== "string" || subject.trim().toLowerCase() !== config.email) {
+    throw new AdminAuthorizationError(401, "La sesión de administrador no es válida.");
   }
 }
 

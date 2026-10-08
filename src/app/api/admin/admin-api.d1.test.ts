@@ -1,8 +1,9 @@
 import { env } from "cloudflare:workers";
-import { exportJWK, generateKeyPair, SignJWT } from "jose";
+import { SignJWT } from "jose";
 import { NextRequest } from "next/server";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ADMIN_SESSION_COOKIE } from "@/auth/admin";
 import { seedCatalog } from "@/data/seed";
 import { emptyBucket, resetCatalog } from "@/test/db";
 
@@ -20,43 +21,28 @@ import { PUT as putRelations } from "./lines/[id]/relations/route";
 import { POST as postOption } from "./options/route";
 import { PATCH as patchOption, PUT as putOption } from "./options/[id]/route";
 import { PUT as putSettings } from "./settings/route";
+import { DELETE as logout, GET as getSession, POST as login } from "./session/route";
 import { POST as postUpload } from "./uploads/route";
 
-// El JWKS remoto de Cloudflare Access se reemplaza por una clave local de pruebas.
-const keys = vi.hoisted(() => ({ publicKey: null as CryptoKey | null }));
-vi.mock("jose", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("jose")>();
-  return { ...actual, createRemoteJWKSet: () => async () => keys.publicKey! };
-});
+const encoder = new TextEncoder();
 
-const ISSUER = `https://${env.ACCESS_TEAM_DOMAIN}`;
-let privateKey: CryptoKey;
-let foreignKey: CryptoKey;
-
-beforeAll(async () => {
-  const pair = await generateKeyPair("RS256");
-  privateKey = pair.privateKey;
-  keys.publicKey = pair.publicKey;
-  foreignKey = (await generateKeyPair("RS256")).privateKey;
-  await exportJWK(pair.publicKey); // la clave es exportable: valida que el par se generó bien
-});
-
-async function token(
-  overrides: { email?: string; audience?: string; issuer?: string; expiresIn?: string; key?: CryptoKey } = {},
-) {
-  return new SignJWT({ email: overrides.email ?? env.ADMIN_EMAIL })
-    .setProtectedHeader({ alg: "RS256" })
-    .setIssuer(overrides.issuer ?? ISSUER)
-    .setAudience(overrides.audience ?? env.ACCESS_AUD)
+async function token(overrides: { email?: string; expiresIn?: string; secret?: string } = {}) {
+  return new SignJWT({})
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(overrides.email ?? env.ADMIN_EMAIL)
     .setIssuedAt()
     .setExpirationTime(overrides.expiresIn ?? "5m")
-    .sign(overrides.key ?? privateKey);
+    .sign(encoder.encode(overrides.secret ?? env.SESSION_SECRET));
+}
+
+async function sessionCookie(jwt?: string) {
+  return `${ADMIN_SESSION_COOKIE}=${jwt ?? (await token())}`;
 }
 
 async function request(method: string, body?: unknown, jwt?: string | null, extraHeaders: Record<string, string> = {}) {
   const headers = new Headers({ "content-type": "application/json", ...extraHeaders });
   const value = jwt === undefined ? await token() : jwt;
-  if (value) headers.set("cf-access-jwt-assertion", value);
+  if (value) headers.set("cookie", await sessionCookie(value));
   return new NextRequest("http://localhost/api/admin/test", {
     method,
     headers,
@@ -76,15 +62,13 @@ afterEach(() => {
 });
 
 describe("autenticación y autorización", () => {
-  it("401 sin JWT", async () => {
+  it("401 sin cookie de sesión", async () => {
     expect((await getCatalog(await request("GET", undefined, null))).status).toBe(401);
   });
 
-  it("401 con firma de otra clave, audience incorrecto, issuer incorrecto o token vencido", async () => {
+  it("401 con firma de otro secreto, sesión vencida o token inválido", async () => {
     for (const jwt of [
-      await token({ key: foreignKey }),
-      await token({ audience: "otra-app" }),
-      await token({ issuer: "https://otro.cloudflareaccess.com" }),
+      await token({ secret: "otro-secreto-cualquiera-0123456789" }),
       await token({ expiresIn: "-1m" }),
       "no.es.un.jwt",
     ]) {
@@ -92,15 +76,15 @@ describe("autenticación y autorización", () => {
     }
   });
 
-  it("no confía en el header de email suelto (sin JWT)", async () => {
-    const headers = new Headers({ "cf-access-authenticated-user-email": env.ADMIN_EMAIL });
+  it("no acepta el token de sesión en otros headers", async () => {
+    const headers = new Headers({ authorization: `Bearer ${await token()}`, "cf-access-jwt-assertion": await token() });
     const response = await getCatalog(new NextRequest("http://localhost/api/admin/catalog", { headers }));
     expect(response.status).toBe(401);
   });
 
-  it("403 si el JWT es válido pero el email no es el del admin", async () => {
+  it("401 si la sesión es de otro email", async () => {
     const response = await getCatalog(await request("GET", undefined, await token({ email: "intruso@example.com" })));
-    expect(response.status).toBe(403);
+    expect(response.status).toBe(401);
   });
 
   it("acepta el email del admin sin distinguir mayúsculas", async () => {
@@ -123,7 +107,7 @@ describe("autenticación y autorización", () => {
     expect((await getCatalog(await request("GET", undefined, null))).status).toBe(401);
   });
 
-  it("todas las rutas que mutan responden 401 sin JWT y no modifican la base", async () => {
+  it("todas las rutas que mutan responden 401 sin sesión y no modifican la base", async () => {
     const calls: Array<Promise<Response>> = [];
     const anon = async (method: string, body: unknown = {}) => request(method, body, null);
     calls.push(postLine(await anon("POST")));
@@ -162,6 +146,48 @@ describe("autenticación y autorización", () => {
   });
 });
 
+describe("login y logout (/api/admin/session)", () => {
+  const loginRequest = (body: unknown) =>
+    new NextRequest("http://localhost/api/admin/session", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+
+  it("con credenciales correctas emite una cookie HttpOnly que habilita la API", async () => {
+    const response = await login(loginRequest({ email: ` ${env.ADMIN_EMAIL.toUpperCase()} `, password: env.ADMIN_PASSWORD }));
+    expect(response.status).toBe(200);
+    const cookie = response.cookies.get(ADMIN_SESSION_COOKIE);
+    expect(cookie?.value).toBeTruthy();
+    expect(response.headers.get("set-cookie")).toMatch(/HttpOnly/i);
+
+    const headers = { cookie: `${ADMIN_SESSION_COOKIE}=${cookie!.value}` };
+    expect((await getSession(new NextRequest("http://localhost/api/admin/session", { headers }))).status).toBe(200);
+    expect((await getCatalog(new NextRequest("http://localhost/api/admin/catalog", { headers }))).status).toBe(200);
+  });
+
+  it("401 sin cookie con contraseña o email incorrectos", async () => {
+    for (const body of [
+      { email: env.ADMIN_EMAIL, password: "incorrecta" },
+      { email: "otro@example.com", password: env.ADMIN_PASSWORD },
+    ]) {
+      const response = await login(loginRequest(body));
+      expect(response.status).toBe(401);
+      expect(response.cookies.get(ADMIN_SESSION_COOKIE)).toBeUndefined();
+    }
+  });
+
+  it("400 si faltan campos", async () => {
+    expect((await login(loginRequest({ email: env.ADMIN_EMAIL }))).status).toBe(400);
+  });
+
+  it("GET responde 401 sin sesión y el logout borra la cookie", async () => {
+    expect((await getSession(new NextRequest("http://localhost/api/admin/session"))).status).toBe(401);
+    const response = await logout();
+    expect(response.headers.get("set-cookie")).toMatch(new RegExp(`${ADMIN_SESSION_COOKIE}=;.*Max-Age=0`, "i"));
+  });
+});
+
 describe("protección CSRF", () => {
   const id = () => seedCatalog.characteristics[0].id;
 
@@ -192,7 +218,7 @@ describe("protección CSRF", () => {
   it("rechaza con 415 cuerpos que no son application/json (text/plain evita el preflight)", async () => {
     const forged = new NextRequest("http://localhost/api/admin/x", {
       method: "PATCH",
-      headers: { "content-type": "text/plain", "cf-access-jwt-assertion": await token() },
+      headers: { "content-type": "text/plain", cookie: await sessionCookie() },
       body: JSON.stringify({ active: false }),
     });
     expect((await patchCharacteristic(forged, params(id()))).status).toBe(415);
@@ -204,7 +230,7 @@ describe("protección CSRF", () => {
     const response = await postUpload(
       new NextRequest("http://localhost/api/admin/uploads", {
         method: "POST",
-        headers: { origin: "https://evil.example", "cf-access-jwt-assertion": await token() },
+        headers: { origin: "https://evil.example", cookie: await sessionCookie() },
         body: form,
       }),
     );
@@ -253,7 +279,7 @@ describe("PATCH /:id con { active } (REST)", () => {
   it("400 con JSON inválido y 404 con id inexistente", async () => {
     const bad = new NextRequest("http://localhost/api/admin/x", {
       method: "PATCH",
-      headers: { "content-type": "application/json", "cf-access-jwt-assertion": await token() },
+      headers: { "content-type": "application/json", cookie: await sessionCookie() },
       body: "{not json",
     });
     expect((await patchCharacteristic(bad, params("x"))).status).toBe(400);
@@ -318,7 +344,7 @@ describe("galerías vía API", () => {
     const galleryRequest = async (method: string, body?: unknown, query = "") =>
       new NextRequest(`http://localhost/api/admin/gallery${query}`, {
         method,
-        headers: { "content-type": "application/json", "cf-access-jwt-assertion": await token() },
+        headers: { "content-type": "application/json", cookie: await sessionCookie() },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
 
@@ -352,7 +378,7 @@ describe("POST /api/admin/uploads", () => {
       (valid) =>
         new NextRequest("http://localhost/api/admin/uploads", {
           method: "POST",
-          headers: { "cf-access-jwt-assertion": jwt ?? valid },
+          headers: { cookie: `${ADMIN_SESSION_COOKIE}=${jwt ?? valid}` },
           body: form,
         }),
     );

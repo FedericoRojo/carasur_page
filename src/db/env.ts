@@ -1,12 +1,13 @@
 export interface CloudflareBindings {
   DB: D1Database;
   BUCKET?: R2Bucket;
+  /** Email del único administrador del panel. */
   ADMIN_EMAIL: string;
+  /** Contraseña del admin (secret del Worker; en local, `.dev.vars`). */
+  ADMIN_PASSWORD: string;
+  /** Clave para firmar la cookie de sesión del panel (secret del Worker; en local, `.dev.vars`). */
+  SESSION_SECRET: string;
   PUBLIC_R2_URL: string;
-  /** Dominio del team de Cloudflare Access, ej. `carasur.cloudflareaccess.com`. */
-  ACCESS_TEAM_DOMAIN: string;
-  /** Application Audience (AUD) tag de la app de Access que protege /admin y /api/admin. */
-  ACCESS_AUD: string;
 }
 
 export async function getCloudflareBindings(): Promise<CloudflareBindings | null> {
