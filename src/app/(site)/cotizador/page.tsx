@@ -5,8 +5,10 @@ import { getCotizadorCatalog } from "@/data/catalog";
 import { LINE_PARAM } from "@/lib/cotizador/routes";
 
 export const metadata: Metadata = {
-  title: "Cotizá tu módulo - Cara Sur Modular",
+  title: "Cotizá tu módulo",
   description: "Configurá y cotizá tu módulo Cara Sur: línea, superficie, terminaciones y extras.",
+  // Sin el parámetro de línea (`?linea=…`): todas las variantes cuentan como la misma página.
+  alternates: { canonical: "/cotizador" },
 };
 
 // Lee D1 en cada request: nunca se prerenderiza con datos del build.

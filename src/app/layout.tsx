@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, Montserrat } from "next/font/google";
 
+import { siteConfig } from "@/config/site";
+
 import "./globals.css";
 
 const inter = Inter({
@@ -13,9 +15,29 @@ const montserrat = Montserrat({
   subsets: ["latin"],
 });
 
+const SITE_TITLE = "Cara Sur Modular | Casas modulares";
+const SITE_DESCRIPTION =
+  "Casas modulares Cara Sur. Elegí tu línea, la superficie, las terminaciones y los extras, y cotizá tu vivienda al instante.";
+
 export const metadata: Metadata = {
-  title: "Cotizá tu vivienda - Cara Sur Modular",
-  description: "Configurá y cotizá tu vivienda Cara Sur: línea, superficie, terminaciones y extras.",
+  // Resuelve las URLs relativas de Open Graph y las canónicas.
+  metadataBase: new URL(siteConfig.url),
+  title: { default: SITE_TITLE, template: "%s | Cara Sur Modular" },
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    locale: "es_AR",
+    siteName: siteConfig.legalName,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Cara Sur - Casas modulares" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ["/og.jpg"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
