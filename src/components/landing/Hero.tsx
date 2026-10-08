@@ -3,7 +3,7 @@ import Image from "next/image";
 import { ButtonLink } from "@/components/ui/Button";
 import { COTIZADOR_PATH } from "@/lib/cotizador/routes";
 
-const HERO_IMAGE = "/Untitled.jpeg";
+const HERO_IMAGE = "/hero.jpeg";
 
 
 export function Hero() {
@@ -15,7 +15,7 @@ export function Hero() {
           <div className="relative h-[58vh] max-h-[520px] w-full">
             <Image
               src={HERO_IMAGE}
-              alt="Módulo Cara Sur con revestimiento negro y marco de madera iluminado"
+              alt="Logo de Cara Sur: montañas y la leyenda Cara Sur, establecido en 2021"
               fill
               priority
               sizes="100vw"
@@ -109,7 +109,7 @@ export function Hero() {
             <div className="relative aspect-4/5 max-h-[480px] w-full overflow-hidden rounded-2xl">
               <Image
                 src={HERO_IMAGE}
-                alt="Módulo Cara Sur con revestimiento negro y marco de madera iluminado"
+                alt="Logo de Cara Sur: montañas y la leyenda Cara Sur, establecido en 2021"
                 fill
                 priority
                 sizes="(min-width: 1024px) 45vw, 100vw"
