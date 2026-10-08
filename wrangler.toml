@@ -3,7 +3,13 @@ compatibility_date = "2026-10-01"
 compatibility_flags = ["nodejs_compat"]
 main = ".open-next/worker.js"
 
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
 
+[[services]]
+binding = "WORKER_SELF_REFERENCE"
+service = "carasur-page"
 
 [[d1_databases]]
 binding = "DB"
@@ -17,6 +23,6 @@ bucket_name = "carasur-images"
 
 [vars]
 PUBLIC_R2_URL = "https://pub-9bbc0b85be094c1d95c1c121aa337c5d.r2.dev"
-ADMIN_EMAIL = "admin@carasur.com"
-ACCESS_TEAM_DOMAIN = "carasur.cloudflareaccess.com"
+ADMIN_EMAIL = "admin@carasur.com,fabrigonzalez171@gmail.com"
+ACCESS_TEAM_DOMAIN = "weathered-scene-ff08.cloudflareaccess.com"
 ACCESS_AUD = "b1a120aa10bf7636de5fab7c2acff7494c57f83dfd188bcc62e7e7bd872335e0"

@@ -37,6 +37,7 @@ export function OptionCard({ option, included, noAdditionalCost = false, selecte
             fill
             sizes="(min-width: 1280px) 576px, (min-width: 640px) 50vw, 100vw"
             className="object-cover group-hover:scale-105 transition-transform duration-500"
+            unoptimized
           />
         </div>
       )}

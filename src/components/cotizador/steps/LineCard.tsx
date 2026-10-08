@@ -30,7 +30,7 @@ export function LineCard({ line, includedItems, selected, onSelect }: LineCardPr
       )}
     >
       <div className="relative h-56 md:h-auto md:flex-1 md:min-h-64 bg-surface-container">
-        <Image src={line.photo} alt={`Línea ${line.name}`} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
+        <Image src={line.photo} alt={`Línea ${line.name}`} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" unoptimized />
         <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/80 via-ink/30 to-transparent px-5 pt-12 pb-4 transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0">
           <h3 className="font-headline-sm text-2xl font-bold uppercase text-surface-container-lowest">{line.name}</h3>
         </div>

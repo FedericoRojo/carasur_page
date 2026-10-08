@@ -52,6 +52,7 @@ function LineCard({ line, includedItems, minArea }: LineCardProps) {
           fill
           sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
           className="object-cover transition-transform duration-500 group-hover:scale-105"
+          unoptimized
         />
         {line.pricePerDimension !== null && (
           <span className="absolute top-3 left-3 rounded-full bg-sage-container text-sage px-2.5 py-1 text-[11px] font-bold">

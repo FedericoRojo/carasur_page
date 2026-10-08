@@ -58,8 +58,11 @@ export async function requireAdmin(request: NextRequest): Promise<void> {
   const bindings = await getCloudflareBindings();
   const teamDomain = bindings?.ACCESS_TEAM_DOMAIN?.trim();
   const audience = bindings?.ACCESS_AUD?.trim();
-  const adminEmail = bindings?.ADMIN_EMAIL?.trim().toLowerCase();
-  if (!teamDomain || !audience || !adminEmail) {
+  const adminEmails = (bindings?.ADMIN_EMAIL ?? "")
+    .split(",")
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+  if (!teamDomain || !audience || adminEmails.length === 0) {
     throw new AdminAuthorizationError(403, "La autorización de administrador no está configurada.");
   }
 
@@ -70,11 +73,12 @@ export async function requireAdmin(request: NextRequest): Promise<void> {
       audience,
     });
     email = payload.email;
-  } catch {
+  } catch (error) {
+    console.error("Access JWT rechazado:", error instanceof Error ? `${error.name}: ${error.message}` : error);
     throw new AdminAuthorizationError(401, "La sesión de administrador no es válida.");
   }
 
-  if (typeof email !== "string" || email.trim().toLowerCase() !== adminEmail) {
+  if (typeof email !== "string" || !adminEmails.includes(email.trim().toLowerCase())) {
     throw new AdminAuthorizationError(403, "La cuenta no está autorizada.");
   }
 }
