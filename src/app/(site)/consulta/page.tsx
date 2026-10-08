@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   description: "Dejanos tus datos y te enviamos la propuesta de la vivienda que configuraste.",
 };
 
+// Lee D1 en cada request: nunca se prerenderiza con datos del build.
+export const dynamic = "force-dynamic";
+
 export default async function ConsultaPage() {
   const catalog = await getCotizadorCatalog();
   return <ConsultaForm catalog={catalog} />;

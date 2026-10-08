@@ -1,9 +1,8 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-import { getAdminCatalogForCotizador } from "@/lib/admin/services";
 import type { Catalog, Id, StepNumber } from "@/lib/cotizador/types";
 import { CotizadorProvider, useCotizador } from "./CotizadorContext";
 import { StepFooter } from "./StepFooter";
@@ -29,15 +28,9 @@ interface CotizadorProps {
 }
 
 export function Cotizador({ catalog, initialLineId }: CotizadorProps) {
-  const [currentCatalog, setCurrentCatalog] = useState(catalog);
-  useEffect(() => {
-    const timer = window.setTimeout(() => setCurrentCatalog(getAdminCatalogForCotizador()), 0);
-    return () => window.clearTimeout(timer);
-  }, []);
   return (
     <CotizadorProvider
-      key={JSON.stringify(currentCatalog)}
-      catalog={currentCatalog}
+      catalog={catalog}
       initialLineId={initialLineId}
     >
       {/* Un paso mide exactamente una pantalla: barra de pasos pegada arriba, barra de acciones pegada abajo. */}

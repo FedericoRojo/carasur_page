@@ -1,0 +1,22 @@
+name = "carasur-page"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+main = ".open-next/worker.js"
+
+
+
+[[d1_databases]]
+binding = "DB"
+database_name = "carasur-catalog"
+database_id = "9220c2df-decf-494d-9bf9-b54c773a68b7"
+migrations_dir = "src/db/migrations"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "carasur-images"
+
+[vars]
+PUBLIC_R2_URL = "https://pub-9bbc0b85be094c1d95c1c121aa337c5d.r2.dev"
+ADMIN_EMAIL = "admin@carasur.com"
+ACCESS_TEAM_DOMAIN = "carasur.cloudflareaccess.com"
+ACCESS_AUD = "b1a120aa10bf7636de5fab7c2acff7494c57f83dfd188bcc62e7e7bd872335e0"

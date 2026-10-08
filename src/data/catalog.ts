@@ -1,30 +1,16 @@
 import "server-only";
 
 import type { Catalog } from "@/lib/cotizador/types";
-import { seedCatalog } from "./seed";
+import { getCatalogFromD1 } from "@/services/catalog-service";
 
 /**
- * Único punto de acceso a los datos del cotizador.
- * Hoy devuelve los datos de ejemplo; al conectar la base de datos,
- * solo cambia la implementación de esta función.
+ * Único punto de acceso a los datos del cotizador: D1 es la única fuente de verdad.
+ * No hay fallback al seed — si la base no responde o no está inicializada, falla en voz alta
+ * en lugar de mostrar precios viejos. Las páginas que la usan deben ser dinámicas
+ * (`export const dynamic = "force-dynamic"`) para no consultar D1 durante `next build`.
  */
 export async function getCotizadorCatalog(): Promise<Catalog> {
-  return onlyActive(seedCatalog);
-}
-
-function onlyActive(catalog: Catalog): Catalog {
-  const options = catalog.options.filter((option) => option.active);
-  const optionIds = new Set(options.map((option) => option.id));
-  const extras = catalog.extras.filter((extra) => extra.active);
-  const extraIds = new Set(extras.map((extra) => extra.id));
-
-  return {
-    ...catalog,
-    lines: catalog.lines.filter((line) => line.active),
-    characteristics: catalog.characteristics.filter((characteristic) => characteristic.active),
-    options,
-    extras,
-    lineCharacteristics: catalog.lineCharacteristics.filter((lc) => optionIds.has(lc.includedOptionId)),
-    lineExtras: catalog.lineExtras.filter((le) => extraIds.has(le.extraId)),
-  };
+  const catalog = await getCatalogFromD1(true);
+  if (!catalog) throw new Error("La base D1 no está disponible: no se puede cargar el catálogo.");
+  return catalog;
 }

@@ -1,9 +1,8 @@
 import type { Catalog } from "@/lib/cotizador/types";
 
 /*
- * Datos de ejemplo que replican el prototipo original.
- * Cuando exista el panel de administración, estos registros van a vivir
- * en la base de datos y `getCotizadorCatalog()` los va a leer desde ahí.
+ * Fuente del seed inicial de D1 (`npm run db:seed:local` / `db:seed:remote`).
+ * En runtime el catálogo se lee siempre desde D1: editar este archivo no cambia un sitio ya sembrado.
  */
 
 /** Foto provisoria compartida por todas las líneas hasta tener una propia para cada una. */
@@ -19,6 +18,7 @@ export const seedCatalog: Catalog = {
     {
       id: "essence",
       name: "Essence",
+      slug: "essence",
       pricePerDimension: 1050,
       photo: LINE_PHOTO,
       description: "",
@@ -27,6 +27,7 @@ export const seedCatalog: Catalog = {
     {
       id: "select",
       name: "Select",
+      slug: "select",
       pricePerDimension: 1250,
       photo: LINE_PHOTO,
       description:
@@ -36,6 +37,7 @@ export const seedCatalog: Catalog = {
     {
       id: "premium",
       name: "Premium",
+      slug: "premium",
       pricePerDimension: 1500,
       photo: LINE_PHOTO,
       description: "",

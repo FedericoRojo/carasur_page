@@ -83,7 +83,7 @@ function LineCard({ line, includedItems, minArea }: LineCardProps) {
 
         <div className="mt-auto flex flex-col gap-4 border-t border-outline-variant/60 pt-4">
           <LineStartingPrice line={line} minArea={minArea} />
-          <ButtonLink href={cotizadorHref(line.id)} icon="arrow_forward" className="w-full py-3">
+          <ButtonLink href={cotizadorHref(line.slug)} icon="arrow_forward" className="w-full py-3">
             Cotizar esta línea
           </ButtonLink>
         </div>

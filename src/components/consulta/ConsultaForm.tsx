@@ -98,7 +98,7 @@ export function ConsultaForm({ catalog }: ConsultaFormProps) {
           locality: hasLand ? locality.trim() : "",
         }),
       });
-      const body: ApiResponse = await response.json().catch(() => ({}));
+      const body = (await response.json().catch(() => ({}))) as ApiResponse;
 
       if (!response.ok) {
         // El endpoint devuelve los errores por campo cuando los hay: se pintan donde corresponde.

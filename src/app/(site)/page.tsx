@@ -5,6 +5,9 @@ import { LinesSection } from "@/components/landing/LinesSection";
 import { PlansSection } from "@/components/landing/PlansSection";
 import { getCotizadorCatalog } from "@/data/catalog";
 
+// Lee D1 en cada request: nunca se prerenderiza con datos del build.
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const catalog = await getCotizadorCatalog();
 

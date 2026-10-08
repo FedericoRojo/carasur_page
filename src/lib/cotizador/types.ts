@@ -10,10 +10,11 @@ export type BathroomCount = 1 | 2 | 3;
 export interface Line {
   id: Id;
   name: string;
+  slug: string;
   /** Precio en USD por m². `null` = la línea se presupuesta a medida. */
   pricePerDimension: number | null;
   photo: string;
-  description: string;
+  description: string | null;
   active: boolean;
 }
 

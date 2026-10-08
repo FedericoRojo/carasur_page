@@ -9,13 +9,13 @@ import { BATHROOM_CHARACTERISTIC_ID, BATHROOM_OPTION_IDS } from "./bathrooms";
 import type { Catalog, CotizadorState, Extra, PendingUpgrade, PricedExtra, Quote } from "./types";
 
 export function getExtraSubtotal(extra: Extra, area: number): number {
-  return extra.priceType === "per_m2" ? extra.price * area : extra.price;
+  return extra.priceType === "per_m2" ? Math.round(extra.price * area) : extra.price;
 }
 
 /** Única fuente de verdad de la cotización: todo lo que muestra un precio lee de acá. */
 export function calculateQuote(catalog: Catalog, state: CotizadorState): Quote {
   const line = findLine(catalog, state.lineId);
-  const basePrice = line.pricePerDimension === null ? null : line.pricePerDimension * state.area;
+  const basePrice = line.pricePerDimension === null ? null : Math.round(line.pricePerDimension * state.area);
 
   const pricedExtras: PricedExtra[] = catalog.extras
     .filter((extra) => state.extras[extra.id]?.selected && !isExtraIncluded(catalog, line.id, extra.id))

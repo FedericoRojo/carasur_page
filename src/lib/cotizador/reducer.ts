@@ -1,6 +1,6 @@
 import { EXTRA_AREA, INITIAL_AREA } from "./constants";
 import { BATHROOM_CHARACTERISTIC_ID, BATHROOM_OPTION_IDS, normalizeBathrooms } from "./bathrooms";
-import { getCustomizableFeatures, isExtraIncluded } from "./selectors";
+import { getCustomizableFeatures, isExtraIncluded, normalizeArea } from "./selectors";
 import { LAST_STEP, PERSONALIZATION_STEP } from "./steps";
 import type { Catalog, CotizadorState, ExtraSelection, Id, StepNumber } from "./types";
 
@@ -54,7 +54,7 @@ export function cotizadorReducer(
 
     case "setArea":
       {
-        const area = Math.max(catalog.surfaceConfig.minValue, action.area);
+        const area = normalizeArea(action.area, catalog.surfaceConfig).area;
         return {
           ...state,
           area,
@@ -141,13 +141,15 @@ export function cotizadorReducer(
 function restoreState(catalog: Catalog, state: CotizadorState): CotizadorState {
   const initial = createInitialState(catalog);
   const step = Math.min(Math.max(state.step, 1), LAST_STEP) as StepNumber;
+  const area = normalizeArea(state.area, catalog.surfaceConfig).area;
 
   return {
     ...initial,
     ...state,
-    bathrooms: normalizeBathrooms(state.bathrooms, state.area),
+    area,
+    bathrooms: normalizeBathrooms(state.bathrooms, area),
     step,
-    featureIndex: Math.min(state.featureIndex, lastPersonalizationIndex(catalog, state.lineId, state.area)),
+    featureIndex: Math.min(state.featureIndex, lastPersonalizationIndex(catalog, state.lineId, area)),
     // Los extras que se hayan agregado al catálogo desde que se guardó entran con sus valores
     // por defecto; los que ya no existen quedan como claves sueltas, y el pricing las ignora.
     extras: { ...initial.extras, ...state.extras },

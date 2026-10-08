@@ -1,0 +1,354 @@
+import { env } from "cloudflare:workers";
+import { exportJWK, generateKeyPair, SignJWT } from "jose";
+import { NextRequest } from "next/server";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { seedCatalog } from "@/data/seed";
+import { emptyBucket, resetCatalog } from "@/test/db";
+
+import { GET as getCatalog } from "./catalog/route";
+import { POST as postCharacteristic } from "./characteristics/route";
+import { PATCH as patchCharacteristic, PUT as putCharacteristic } from "./characteristics/[id]/route";
+import { POST as postExtra } from "./extras/route";
+import { PATCH as patchExtra, PUT as putExtra } from "./extras/[id]/route";
+import { POST as postLine } from "./lines/route";
+import { PATCH as patchLine, PUT as putLine } from "./lines/[id]/route";
+import { PUT as putRelations } from "./lines/[id]/relations/route";
+import { POST as postOption } from "./options/route";
+import { PATCH as patchOption, PUT as putOption } from "./options/[id]/route";
+import { PUT as putSettings } from "./settings/route";
+import { POST as postUpload } from "./uploads/route";
+
+// El JWKS remoto de Cloudflare Access se reemplaza por una clave local de pruebas.
+const keys = vi.hoisted(() => ({ publicKey: null as CryptoKey | null }));
+vi.mock("jose", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("jose")>();
+  return { ...actual, createRemoteJWKSet: () => async () => keys.publicKey! };
+});
+
+const ISSUER = `https://${env.ACCESS_TEAM_DOMAIN}`;
+let privateKey: CryptoKey;
+let foreignKey: CryptoKey;
+
+beforeAll(async () => {
+  const pair = await generateKeyPair("RS256");
+  privateKey = pair.privateKey;
+  keys.publicKey = pair.publicKey;
+  foreignKey = (await generateKeyPair("RS256")).privateKey;
+  await exportJWK(pair.publicKey); // la clave es exportable: valida que el par se generó bien
+});
+
+async function token(
+  overrides: { email?: string; audience?: string; issuer?: string; expiresIn?: string; key?: CryptoKey } = {},
+) {
+  return new SignJWT({ email: overrides.email ?? env.ADMIN_EMAIL })
+    .setProtectedHeader({ alg: "RS256" })
+    .setIssuer(overrides.issuer ?? ISSUER)
+    .setAudience(overrides.audience ?? env.ACCESS_AUD)
+    .setIssuedAt()
+    .setExpirationTime(overrides.expiresIn ?? "5m")
+    .sign(overrides.key ?? privateKey);
+}
+
+async function request(method: string, body?: unknown, jwt?: string | null, extraHeaders: Record<string, string> = {}) {
+  const headers = new Headers({ "content-type": "application/json", ...extraHeaders });
+  const value = jwt === undefined ? await token() : jwt;
+  if (value) headers.set("cf-access-jwt-assertion", value);
+  return new NextRequest("http://localhost/api/admin/test", {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+const params = (id: string) => ({ params: Promise.resolve({ id }) });
+
+beforeEach(async () => {
+  await resetCatalog();
+  await emptyBucket();
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe("autenticación y autorización", () => {
+  it("401 sin JWT", async () => {
+    expect((await getCatalog(await request("GET", undefined, null))).status).toBe(401);
+  });
+
+  it("401 con firma de otra clave, audience incorrecto, issuer incorrecto o token vencido", async () => {
+    for (const jwt of [
+      await token({ key: foreignKey }),
+      await token({ audience: "otra-app" }),
+      await token({ issuer: "https://otro.cloudflareaccess.com" }),
+      await token({ expiresIn: "-1m" }),
+      "no.es.un.jwt",
+    ]) {
+      expect((await getCatalog(await request("GET", undefined, jwt))).status).toBe(401);
+    }
+  });
+
+  it("no confía en el header de email suelto (sin JWT)", async () => {
+    const headers = new Headers({ "cf-access-authenticated-user-email": env.ADMIN_EMAIL });
+    const response = await getCatalog(new NextRequest("http://localhost/api/admin/catalog", { headers }));
+    expect(response.status).toBe(401);
+  });
+
+  it("403 si el JWT es válido pero el email no es el del admin", async () => {
+    const response = await getCatalog(await request("GET", undefined, await token({ email: "intruso@example.com" })));
+    expect(response.status).toBe(403);
+  });
+
+  it("acepta el email del admin sin distinguir mayúsculas", async () => {
+    const response = await getCatalog(await request("GET", undefined, await token({ email: env.ADMIN_EMAIL.toUpperCase() })));
+    expect(response.status).toBe(200);
+    const catalog = (await response.json()) as { lines: unknown[] };
+    expect(catalog.lines).toHaveLength(seedCatalog.lines.length);
+  });
+
+  it("el bypass de desarrollo solo funciona fuera de producción y con el flag explícito", async () => {
+    vi.stubEnv("ADMIN_AUTH_DISABLED", "true");
+    vi.stubEnv("NODE_ENV", "development");
+    expect((await getCatalog(await request("GET", undefined, null))).status).toBe(200);
+
+    vi.stubEnv("NODE_ENV", "production");
+    expect((await getCatalog(await request("GET", undefined, null))).status).toBe(401);
+
+    vi.stubEnv("ADMIN_AUTH_DISABLED", "false");
+    vi.stubEnv("NODE_ENV", "development");
+    expect((await getCatalog(await request("GET", undefined, null))).status).toBe(401);
+  });
+
+  it("todas las rutas que mutan responden 401 sin JWT y no modifican la base", async () => {
+    const calls: Array<Promise<Response>> = [];
+    const anon = async (method: string, body: unknown = {}) => request(method, body, null);
+    calls.push(postLine(await anon("POST")));
+    calls.push(putLine(await anon("PUT"), params("x")));
+    calls.push(patchLine(await anon("PATCH", { active: false }), params(seedCatalog.lines[1].id)));
+    calls.push(putRelations(await anon("PUT"), params(seedCatalog.defaultLineId)));
+    calls.push(postCharacteristic(await anon("POST")));
+    calls.push(putCharacteristic(await anon("PUT"), params("x")));
+    calls.push(patchCharacteristic(await anon("PATCH", { active: false }), params(seedCatalog.characteristics[0].id)));
+    calls.push(postOption(await anon("POST")));
+    calls.push(putOption(await anon("PUT"), params("x")));
+    calls.push(patchOption(await anon("PATCH", { active: false }), params(seedCatalog.options[0].id)));
+    calls.push(postExtra(await anon("POST")));
+    calls.push(putExtra(await anon("PUT"), params("x")));
+    calls.push(patchExtra(await anon("PATCH", { active: false }), params(seedCatalog.extras[0].id)));
+    calls.push(putSettings(await anon("PUT")));
+    calls.push(postUpload(await anon("POST")));
+
+    for (const response of await Promise.all(calls)) expect(response.status).toBe(401);
+
+    const inactive = await env.DB.prepare(
+      "SELECT (SELECT COUNT(*) FROM lines WHERE active = 0) + (SELECT COUNT(*) FROM characteristics WHERE active = 0) + (SELECT COUNT(*) FROM feature_options WHERE active = 0) + (SELECT COUNT(*) FROM extras WHERE active = 0) AS n",
+    ).first<{ n: number }>();
+    const seededInactive =
+      seedCatalog.lines.filter((x) => !x.active).length +
+      seedCatalog.characteristics.filter((x) => !x.active).length +
+      seedCatalog.options.filter((x) => !x.active).length +
+      seedCatalog.extras.filter((x) => !x.active).length;
+    expect(inactive!.n).toBe(seededInactive);
+  });
+});
+
+describe("protección CSRF", () => {
+  const id = () => seedCatalog.characteristics[0].id;
+
+  it("rechaza con 403 las mutaciones cuyo Origin no es el de la app, sin modificar nada", async () => {
+    const response = await patchCharacteristic(
+      await request("PATCH", { active: false }, undefined, { origin: "https://evil.example" }),
+      params(id()),
+    );
+    expect(response.status).toBe(403);
+    const row = await env.DB.prepare("SELECT active FROM characteristics WHERE id = ?").bind(id()).first<{ active: number }>();
+    expect(row!.active).toBe(1);
+  });
+
+  it("acepta el mismo origen y las peticiones sin Origin", async () => {
+    const same = await patchCharacteristic(
+      await request("PATCH", { active: true }, undefined, { origin: "http://localhost" }),
+      params(id()),
+    );
+    expect(same.status).toBe(200);
+    expect((await patchCharacteristic(await request("PATCH", { active: true }), params(id()))).status).toBe(200);
+  });
+
+  it("no restringe por Origin las lecturas (GET)", async () => {
+    const response = await getCatalog(await request("GET", undefined, undefined, { origin: "https://evil.example" }));
+    expect(response.status).toBe(200);
+  });
+
+  it("rechaza con 415 cuerpos que no son application/json (text/plain evita el preflight)", async () => {
+    const forged = new NextRequest("http://localhost/api/admin/x", {
+      method: "PATCH",
+      headers: { "content-type": "text/plain", "cf-access-jwt-assertion": await token() },
+      body: JSON.stringify({ active: false }),
+    });
+    expect((await patchCharacteristic(forged, params(id()))).status).toBe(415);
+  });
+
+  it("el upload multipart también valida el Origin", async () => {
+    const form = new FormData();
+    form.set("file", new File([new Uint8Array([1])], "a.png", { type: "image/png" }));
+    const response = await postUpload(
+      new NextRequest("http://localhost/api/admin/uploads", {
+        method: "POST",
+        headers: { origin: "https://evil.example", "cf-access-jwt-assertion": await token() },
+        body: form,
+      }),
+    );
+    expect(response.status).toBe(403);
+    expect((await env.BUCKET!.list()).objects).toHaveLength(0);
+  });
+});
+
+describe("PATCH /:id con { active } (REST)", () => {
+  it("activa y desactiva cada recurso y devuelve la entidad actualizada", async () => {
+    const characteristic = seedCatalog.characteristics[0];
+    const response = await patchCharacteristic(await request("PATCH", { active: false }), params(characteristic.id));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ id: characteristic.id, active: false });
+
+    const option = seedCatalog.options[0];
+    expect(await (await patchOption(await request("PATCH", { active: false }), params(option.id))).json()).toMatchObject({
+      id: option.id,
+      active: false,
+    });
+
+    const extra = seedCatalog.extras[0];
+    expect(await (await patchExtra(await request("PATCH", { active: false }), params(extra.id))).json()).toMatchObject({
+      id: extra.id,
+      active: false,
+    });
+
+    const line = seedCatalog.lines.find((l) => l.id !== seedCatalog.defaultLineId)!;
+    expect(await (await patchLine(await request("PATCH", { active: false }), params(line.id))).json()).toMatchObject({
+      id: line.id,
+      active: false,
+    });
+    expect(await (await patchLine(await request("PATCH", { active: true }), params(line.id))).json()).toMatchObject({
+      active: true,
+    });
+  });
+
+  it("400 si active no es booleano, falta, o el cuerpo trae otros campos", async () => {
+    const id = seedCatalog.characteristics[0].id;
+    for (const body of [{ active: "false" }, {}, { active: true, title: "x" }, [true], "texto"]) {
+      const response = await patchCharacteristic(await request("PATCH", body), params(id));
+      expect(response.status).toBe(400);
+    }
+  });
+
+  it("400 con JSON inválido y 404 con id inexistente", async () => {
+    const bad = new NextRequest("http://localhost/api/admin/x", {
+      method: "PATCH",
+      headers: { "content-type": "application/json", "cf-access-jwt-assertion": await token() },
+      body: "{not json",
+    });
+    expect((await patchCharacteristic(bad, params("x"))).status).toBe(400);
+    expect((await patchCharacteristic(await request("PATCH", { active: true }), params("nope"))).status).toBe(404);
+  });
+
+  it("409 al desactivar la línea predeterminada", async () => {
+    const response = await patchLine(await request("PATCH", { active: false }), params(seedCatalog.defaultLineId));
+    expect(response.status).toBe(409);
+  });
+
+  it("las rutas /active del diseño anterior ya no existen", async () => {
+    const modules = import.meta.glob("./**/active/route.ts");
+    expect(Object.keys(modules)).toEqual([]);
+  });
+});
+
+describe("CRUD vía API", () => {
+  it("crea con 201, edita con PUT y reporta errores de validación como 400", async () => {
+    const created = await postCharacteristic(await request("POST", { title: "Nueva", description: "d", active: true }));
+    expect(created.status).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+
+    const updated = await putCharacteristic(await request("PUT", { title: "Editada", description: "d", active: true }), params(id));
+    expect(await updated.json()).toMatchObject({ id, title: "Editada" });
+
+    const invalid = await postCharacteristic(await request("POST", { title: "", description: "d", active: true }));
+    expect(invalid.status).toBe(400);
+  });
+
+  it("createOption con característica inexistente responde 400 con mensaje claro", async () => {
+    const response = await postOption(
+      await request("POST", { characteristicId: "nope", title: "t", description: "d", active: true }),
+    );
+    expect(response.status).toBe(400);
+    expect(((await response.json()) as { error: string }).error).toMatch(/característica indicada no existe/);
+  });
+
+  it("PUT de opción con otro characteristicId responde 400", async () => {
+    const option = seedCatalog.options[0];
+    const other = seedCatalog.characteristics.find((c) => c.id !== option.characteristicId)!;
+    const response = await putOption(
+      await request("PUT", { characteristicId: other.id, title: option.title, description: option.description, active: true }),
+      params(option.id),
+    );
+    expect(response.status).toBe(400);
+  });
+
+  it("PUT de relaciones y de configuración", async () => {
+    const lineId = seedCatalog.defaultLineId;
+    const relations = await putRelations(await request("PUT", { featureRelations: [], extraRelations: [] }), params(lineId));
+    expect(relations.status).toBe(200);
+
+    const settings = await putSettings(await request("PUT", { minValue: 35 }));
+    expect(await settings.json()).toMatchObject({ minValue: 35 });
+    expect((await putSettings(await request("PUT", { minValue: -1 }))).status).toBe(400);
+  });
+});
+
+describe("POST /api/admin/uploads", () => {
+  function uploadRequest(file: File | null, jwt?: string) {
+    const form = new FormData();
+    if (file) form.set("file", file);
+    return token().then(
+      (valid) =>
+        new NextRequest("http://localhost/api/admin/uploads", {
+          method: "POST",
+          headers: { "cf-access-jwt-assertion": jwt ?? valid },
+          body: form,
+        }),
+    );
+  }
+
+  it("sube una imagen válida a R2 y devuelve { key, url }", async () => {
+    const response = await postUpload(await uploadRequest(new File([new Uint8Array([1, 2, 3])], "foto.png", { type: "image/png" })));
+    expect(response.status).toBe(201);
+    const body = (await response.json()) as { key: string; url: string };
+    expect(body.key).toMatch(/^catalog\/[0-9a-f-]{36}\.png$/);
+    expect(body.url).toBe(`https://assets.carasur.test/${body.key}`);
+
+    const stored = await env.BUCKET!.get(body.key);
+    expect(stored?.httpMetadata?.contentType).toBe("image/png");
+  });
+
+  it("acepta .jpeg para image/jpeg y guarda jpg", async () => {
+    const response = await postUpload(await uploadRequest(new File([new Uint8Array([1])], "foto.JPEG", { type: "image/jpeg" })));
+    expect(response.status).toBe(201);
+    expect(((await response.json()) as { key: string }).key).toMatch(/\.jpg$/);
+  });
+
+  it("415 por MIME no permitido o extensión que no coincide", async () => {
+    expect((await postUpload(await uploadRequest(new File(["x"], "a.svg", { type: "image/svg+xml" })))).status).toBe(415);
+    expect((await postUpload(await uploadRequest(new File(["x"], "a.png", { type: "application/pdf" })))).status).toBe(415);
+    expect((await postUpload(await uploadRequest(new File(["x"], "a.exe", { type: "image/png" })))).status).toBe(415);
+  });
+
+  it("413 por archivo vacío o mayor a 5 MB", async () => {
+    expect((await postUpload(await uploadRequest(new File([], "a.png", { type: "image/png" })))).status).toBe(413);
+    const big = new File([new Uint8Array(5 * 1024 * 1024 + 1)], "a.png", { type: "image/png" });
+    expect((await postUpload(await uploadRequest(big))).status).toBe(413);
+  });
+
+  it("400 si no se envía archivo y no deja nada en el bucket", async () => {
+    expect((await postUpload(await uploadRequest(null))).status).toBe(400);
+    expect((await env.BUCKET!.list()).objects).toHaveLength(0);
+  });
+});

@@ -26,7 +26,13 @@ export async function POST(request: Request): Promise<Response> {
   const state = parseCotizadorState(payload.state);
   if (!state) return badRequest("No pudimos identificar la configuración cotizada.");
 
-  const catalog = await getCotizadorCatalog();
+  let catalog;
+  try {
+    catalog = await getCotizadorCatalog();
+  } catch (error) {
+    console.error("[contacto] No se pudo leer el catálogo de D1.", error);
+    return Response.json({ message: "No pudimos procesar la consulta en este momento. Escribinos por WhatsApp." }, { status: 503 });
+  }
   try {
     findLine(catalog, state.lineId);
   } catch {
