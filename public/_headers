@@ -1,0 +1,12 @@
+# Cabeceras de los archivos estáticos que Cloudflare sirve sin pasar por Next.
+# https://developers.cloudflare.com/workers/static-assets/headers
+# Las de las páginas y la API (incluida la CSP) están en next.config.ts.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Los archivos de /_next/static llevan hash en el nombre: nunca cambian.
+# https://opennext.js.org/cloudflare/caching#static-assets-caching
+/_next/static/*
+  Cache-Control: public,max-age=31536000,immutable

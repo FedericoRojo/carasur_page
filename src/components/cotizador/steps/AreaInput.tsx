@@ -44,8 +44,11 @@ export function AreaInput({ area, config, onChange }: AreaInputProps) {
     <div className="space-y-3">
       <div className="flex items-baseline justify-center">
         <input
+          id="superficie"
+          name="superficie"
           type="text"
           inputMode="numeric"
+          autoComplete="off"
           aria-label="Superficie cubierta en m²"
           value={value}
           onChange={(event) => setDraft(event.target.value.replace(/\D/g, ""))}
