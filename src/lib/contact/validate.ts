@@ -1,4 +1,4 @@
-import type { ContactFormData } from "./types";
+import type { ContactFormData, LandInfo } from "./types";
 import { COMMENTS_MAX_LENGTH } from "./types";
 
 export type ContactField = keyof ContactFormData;
@@ -40,6 +40,15 @@ export function validateContactForm(contact: ContactFormData): ContactErrors {
   else if (!EMAIL_PATTERN.test(contact.email)) errors.email = "Revisá el formato del email.";
 
   return errors;
+}
+
+/**
+ * El formulario manda `hasLand: "si" | "no"` y `locality` al mismo nivel que `contact`.
+ * Cualquier otro valor cuenta como "no tiene terreno"; la localidad solo se guarda si lo tiene.
+ */
+export function parseLandInfo(payload: Record<string, unknown>): LandInfo {
+  const hasLand = payload.hasLand === "si";
+  return { hasLand, locality: hasLand ? text(payload.locality, 120) : "" };
 }
 
 function text(value: unknown, maxLength: number): string {

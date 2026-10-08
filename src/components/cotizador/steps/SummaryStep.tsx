@@ -9,10 +9,10 @@ import { EmptyNote } from "@/components/ui/EmptyNote";
 import { PriceRow } from "@/components/ui/PriceRow";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { formatArea, formatUsd } from "@/lib/cotizador/format";
-import { formatBasePrice, getSummaryTotalText } from "@/lib/cotizador/quote-texts";
+import { describePricedExtra, formatBasePrice, getBathroomsText, getSummaryTotalText } from "@/lib/cotizador/quote-texts";
 import { saveQuoteState } from "@/lib/cotizador/session";
 import { getStandardEquipment, lineTitle } from "@/lib/cotizador/selectors";
-import type { CotizadorState, PricedExtra } from "@/lib/cotizador/types";
+import type { CotizadorState } from "@/lib/cotizador/types";
 import { useCotizador } from "../CotizadorContext";
 import { PendingItemsBox } from "./PendingItemsBox";
 import { SummarySection } from "./SummarySection";
@@ -85,7 +85,7 @@ export function SummaryStep() {
           </SummarySection>
 
           <SummarySection number={4} title="Baños">
-            <p className="text-sm text-on-surface">{quote.bathrooms} {quote.bathrooms === 1 ? "baño incluido" : "baños incluidos sin costo adicional"}{quote.bathrooms === 3 ? " (el tercero es toilette)" : ""}</p>
+            <p className="text-sm text-on-surface">{getBathroomsText(quote)}</p>
           </SummarySection>
 
           <PendingItemsBox number={5} items={quote.pendingUpgrades} />
@@ -127,8 +127,4 @@ function SendProposalButton({ state }: { state: CotizadorState }) {
       </Button>
     </Link>
   );
-}
-
-function describePricedExtra({ extra, area }: PricedExtra): string {
-  return area === undefined ? extra.title : `${extra.title} (${formatArea(area)} a ${formatUsd(extra.price)}/m²)`;
 }

@@ -37,7 +37,7 @@ export interface SendResult {
  */
 export async function sendContactEmail(
   transport: MailTransport,
-  { subject, text }: ContactEmailContent,
+  { subject, text, html }: ContactEmailContent,
   replyTo: string,
 ): Promise<SendResult> {
   const response = await fetch(RESEND_ENDPOINT, {
@@ -51,7 +51,9 @@ export async function sendContactEmail(
       to: [transport.to],
       reply_to: replyTo,
       subject,
+      // Con las dos versiones, cada cliente de correo muestra la que puede.
       text,
+      html,
     }),
   });
 

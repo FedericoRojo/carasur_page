@@ -14,6 +14,13 @@ export interface ContactFormData {
   comments: string;
 }
 
+/** Si el cliente ya tiene terreno y, en ese caso, dónde está. */
+export interface LandInfo {
+  hasLand: boolean;
+  /** Localidad o barrio; vacío cuando no tiene terreno. */
+  locality: string;
+}
+
 export const EMPTY_CONTACT_FORM: ContactFormData = {
   fullName: "",
   phone: "",

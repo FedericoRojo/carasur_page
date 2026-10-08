@@ -2,7 +2,7 @@ import { TURNSTILE_ACTIONS } from "@/config/turnstile";
 import { getCotizadorCatalog } from "@/data/catalog";
 import { getMailTransport, sendContactEmail } from "@/lib/contact/mail";
 import { buildContactEmail } from "@/lib/contact/quote-email";
-import { parseContactFormData, validateContactForm } from "@/lib/contact/validate";
+import { parseContactFormData, parseLandInfo, validateContactForm } from "@/lib/contact/validate";
 import { parseCotizadorState } from "@/lib/cotizador/parse-state";
 import { calculateQuote } from "@/lib/cotizador/pricing";
 import { findLine } from "@/lib/cotizador/selectors";
@@ -66,7 +66,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const quote = calculateQuote(catalog, state);
-  const email = buildContactEmail(contact, quote);
+  const email = buildContactEmail(contact, parseLandInfo(payload), quote);
   const result = await sendContactEmail(transport, email, contact.email);
 
   if (!result.ok) {

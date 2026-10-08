@@ -1,6 +1,6 @@
 import { formatArea, formatUsd, formatUsdTotal } from "./format";
 import { lineTitle } from "./selectors";
-import type { Quote } from "./types";
+import type { PricedExtra, Quote } from "./types";
 
 /*
  * Textos que dependen de si la línea tiene precio cerrado o no.
@@ -77,4 +77,15 @@ export function getBaseCalculationLabel(quote: Quote): string {
 
 export function formatBasePrice(quote: Quote, fallback: string): string {
   return quote.basePrice === null ? fallback : formatUsd(quote.basePrice);
+}
+
+/** "Deck exterior (15 m² a U$D 150/m²)", o solo el título si el extra no se cobra por m². */
+export function describePricedExtra({ extra, area }: PricedExtra): string {
+  return area === undefined ? extra.title : `${extra.title} (${formatArea(area)} a ${formatUsd(extra.price)}/m²)`;
+}
+
+/** "2 baños incluidos sin costo adicional", con la aclaración del toilette cuando son tres. */
+export function getBathroomsText(quote: Quote): string {
+  const count = quote.bathrooms === 1 ? "baño incluido" : "baños incluidos sin costo adicional";
+  return `${quote.bathrooms} ${count}${quote.bathrooms === 3 ? " (el tercero es toilette)" : ""}`;
 }
