@@ -40,6 +40,7 @@ export default defineConfig(async () => {
                   ADMIN_EMAIL: "admin@carasur.test",
                   ADMIN_PASSWORD: "test-password",
                   SESSION_SECRET: "test-session-secret-0123456789abcdef",
+                  TURNSTILE_SECRET_KEY: "test-turnstile-secret",
                   PUBLIC_R2_URL: "https://assets.carasur.test",
                 },
               },

@@ -147,12 +147,24 @@ describe("autenticación y autorización", () => {
 });
 
 describe("login y logout (/api/admin/session)", () => {
-  const loginRequest = (body: unknown) =>
+  const loginRequest = (body: Record<string, unknown>) =>
     new NextRequest("http://localhost/api/admin/session", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ turnstileToken: "token-de-prueba", ...body }),
     });
+
+  /** Simula la respuesta de siteverify de Cloudflare Turnstile. */
+  const mockTurnstile = (result: { success: boolean; action?: string }) =>
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(result));
+
+  beforeEach(() => {
+    mockTurnstile({ success: true, action: "admin-login" });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
   it("con credenciales correctas emite una cookie HttpOnly que habilita la API", async () => {
     const response = await login(loginRequest({ email: ` ${env.ADMIN_EMAIL.toUpperCase()} `, password: env.ADMIN_PASSWORD }));
@@ -179,6 +191,34 @@ describe("login y logout (/api/admin/session)", () => {
 
   it("400 si faltan campos", async () => {
     expect((await login(loginRequest({ email: env.ADMIN_EMAIL }))).status).toBe(400);
+  });
+
+  it("valida el token contra siteverify con el secret del Worker", async () => {
+    const fetchSpy = mockTurnstile({ success: true, action: "admin-login" });
+    await login(loginRequest({ email: env.ADMIN_EMAIL, password: env.ADMIN_PASSWORD }));
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchSpy.mock.calls[0];
+    expect(String(url)).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
+    const sent = init!.body as FormData;
+    expect(sent.get("secret")).toBe(env.TURNSTILE_SECRET_KEY);
+    expect(sent.get("response")).toBe("token-de-prueba");
+  });
+
+  it("403 sin cookie aunque las credenciales sean correctas si Turnstile no aprueba", async () => {
+    const credentials = { email: env.ADMIN_EMAIL, password: env.ADMIN_PASSWORD };
+    for (const result of [{ success: false }, { success: true, action: "contact" }]) {
+      mockTurnstile(result);
+      const response = await login(loginRequest(credentials));
+      expect(response.status).toBe(403);
+      expect(response.cookies.get(ADMIN_SESSION_COOKIE)).toBeUndefined();
+    }
+  });
+
+  it("403 sin token de Turnstile y sin consultar a Cloudflare", async () => {
+    const fetchSpy = mockTurnstile({ success: true });
+    const response = await login(loginRequest({ email: env.ADMIN_EMAIL, password: env.ADMIN_PASSWORD, turnstileToken: undefined }));
+    expect(response.status).toBe(403);
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("GET responde 401 sin sesión y el logout borra la cookie", async () => {

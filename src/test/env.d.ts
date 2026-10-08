@@ -7,6 +7,8 @@ declare global {
   namespace Cloudflare {
     interface Env extends CloudflareBindings {
       TEST_MIGRATIONS: D1Migration[];
+      /** La lee `src/lib/turnstile.ts` desde `process.env`; acá se tipa para los tests. */
+      TURNSTILE_SECRET_KEY: string;
     }
   }
 }

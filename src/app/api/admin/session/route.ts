@@ -10,6 +10,8 @@ import {
   setAdminSessionCookie,
   verifyAdminCredentials,
 } from "@/auth/admin";
+import { TURNSTILE_ACTIONS } from "@/config/turnstile";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 import { CatalogError } from "@/services/catalog-errors";
 
 /** Estado de la sesión: 200 si la cookie es válida, 401 si no. */
@@ -29,6 +31,12 @@ export async function POST(request: NextRequest) {
     if (typeof body.email !== "string" || typeof body.password !== "string") {
       throw new CatalogError(400, "Ingresá email y contraseña.");
     }
+    // Primero Turnstile: sin un token nuevo por intento, un script no puede probar contraseñas en masa.
+    const turnstile = await verifyTurnstileToken(body.turnstileToken, request, TURNSTILE_ACTIONS.adminLogin);
+    if (turnstile !== "ok") {
+      throw new AdminAuthorizationError(403, "No pudimos verificar que no seas un robot. Intentá de nuevo.");
+    }
+
     const email = await verifyAdminCredentials(body.email, body.password);
     if (!email) throw new AdminAuthorizationError(401, "El email o la contraseña no son correctos.");
 

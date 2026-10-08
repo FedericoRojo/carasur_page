@@ -1,3 +1,4 @@
+import { TURNSTILE_ACTIONS } from "@/config/turnstile";
 import { getCotizadorCatalog } from "@/data/catalog";
 import { getMailTransport, sendContactEmail } from "@/lib/contact/mail";
 import { buildContactEmail } from "@/lib/contact/quote-email";
@@ -5,6 +6,7 @@ import { parseContactFormData, validateContactForm } from "@/lib/contact/validat
 import { parseCotizadorState } from "@/lib/cotizador/parse-state";
 import { calculateQuote } from "@/lib/cotizador/pricing";
 import { findLine } from "@/lib/cotizador/selectors";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 /**
  * Consulta de la página `/consulta`. El cliente manda sus datos de contacto y el estado
@@ -21,6 +23,21 @@ export async function POST(request: Request): Promise<Response> {
   const errors = validateContactForm(contact);
   if (Object.keys(errors).length > 0) {
     return Response.json({ message: "Revisá los campos marcados.", errors }, { status: 422 });
+  }
+
+  // Antes de leer D1 o tocar Resend: un bot sin token de Turnstile no consume el cupo de envíos.
+  const turnstile = await verifyTurnstileToken(payload.turnstileToken, request, TURNSTILE_ACTIONS.contact);
+  if (turnstile === "invalid") {
+    return Response.json(
+      { message: "No pudimos verificar que no seas un robot. Intentá de nuevo.", errors: {} },
+      { status: 403 },
+    );
+  }
+  if (turnstile === "unavailable") {
+    return Response.json(
+      { message: "No pudimos procesar la consulta en este momento. Escribinos por WhatsApp.", errors: {} },
+      { status: 503 },
+    );
   }
 
   const state = parseCotizadorState(payload.state);

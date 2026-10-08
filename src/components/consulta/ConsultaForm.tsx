@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -9,6 +9,8 @@ import { CheckboxField } from "@/components/ui/CheckboxField";
 import { Icon } from "@/components/ui/Icon";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
+import { Turnstile, type TurnstileHandle } from "@/components/ui/Turnstile";
+import { TURNSTILE_ACTIONS } from "@/config/turnstile";
 import { EMPTY_CONTACT_FORM, COMMENTS_MAX_LENGTH, type ContactFormData } from "@/lib/contact/types";
 import { validateContactForm, type ContactErrors } from "@/lib/contact/validate";
 import { formatArea } from "@/lib/cotizador/format";
@@ -61,6 +63,8 @@ export function ConsultaForm({ catalog }: ConsultaFormProps) {
   const [locality, setLocality] = useState("");
   // `locality` no es un campo de `ContactFormData`, así que su error vive aparte del mapa general.
   const [localityError, setLocalityError] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileHandle>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
 
   const quote = useMemo(() => (state ? calculateQuote(catalog, state) : null), [catalog, state]);
 
@@ -84,6 +88,11 @@ export function ConsultaForm({ catalog }: ConsultaFormProps) {
       return;
     }
 
+    if (!turnstileToken) {
+      setSubmitError("Esperá a que termine la verificación de seguridad.");
+      return;
+    }
+
     setStatus("sending");
     setSubmitError(null);
 
@@ -96,6 +105,7 @@ export function ConsultaForm({ catalog }: ConsultaFormProps) {
           state,
           hasLand: hasLand ? "si" : "no",
           locality: hasLand ? locality.trim() : "",
+          turnstileToken,
         }),
       });
       const body = (await response.json().catch(() => ({}))) as ApiResponse;
@@ -104,6 +114,8 @@ export function ConsultaForm({ catalog }: ConsultaFormProps) {
         // El endpoint devuelve los errores por campo cuando los hay: se pintan donde corresponde.
         if (body.errors && Object.keys(body.errors).length > 0) setErrors(body.errors);
         setSubmitError(body.message ?? "No pudimos enviar tu consulta. Intentá de nuevo.");
+        // El token de Turnstile es de un solo uso: el reintento necesita uno nuevo.
+        turnstileRef.current?.reset();
         setStatus("idle");
         return;
       }
@@ -113,6 +125,7 @@ export function ConsultaForm({ catalog }: ConsultaFormProps) {
       setStatus("sent");
     } catch {
       setSubmitError("No pudimos enviar tu consulta. Revisá tu conexión e intentá de nuevo.");
+      turnstileRef.current?.reset();
       setStatus("idle");
     }
   }
@@ -218,6 +231,8 @@ export function ConsultaForm({ catalog }: ConsultaFormProps) {
                   placeholder="Contanos si tenés planos, plazos o alguna condición del terreno que condicione el proyecto."
                   hint="Opcional."
                 />
+
+                <Turnstile ref={turnstileRef} action={TURNSTILE_ACTIONS.contact} onTokenChange={setTurnstileToken} />
 
                 {submitError && (
                   <p role="alert" className="flex items-start gap-2 text-sm text-alert-strong">

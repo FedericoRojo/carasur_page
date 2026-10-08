@@ -1,28 +1,38 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
+import { Turnstile, type TurnstileHandle } from "@/components/ui/Turnstile";
+import { TURNSTILE_ACTIONS } from "@/config/turnstile";
 import { loginAdmin } from "@/lib/admin/api-client";
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const turnstileRef = useRef<TurnstileHandle>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    if (!turnstileToken) {
+      setError("Esperá a que termine la verificación de seguridad.");
+      return;
+    }
     setSubmitting(true);
     try {
-      await loginAdmin(email, password);
+      await loginAdmin(email, password, turnstileToken);
       router.replace("/admin/lineas");
     } catch (loginError) {
       setError(loginError instanceof Error ? loginError.message : "No se pudo iniciar sesión.");
+      // El token ya se consumió en el servidor: el próximo intento necesita uno nuevo.
+      turnstileRef.current?.reset();
       setSubmitting(false);
     }
   }
@@ -41,6 +51,7 @@ export default function AdminLoginPage() {
         <form className="space-y-5" onSubmit={handleSubmit}>
           <TextField label="Email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required />
           <TextField label="Contraseña" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required error={error} />
+          <Turnstile ref={turnstileRef} action={TURNSTILE_ACTIONS.adminLogin} onTokenChange={setTurnstileToken} />
           <Button type="submit" className="w-full py-3" disabled={submitting}>
             {submitting ? "Ingresando..." : "Ingresar"}
           </Button>

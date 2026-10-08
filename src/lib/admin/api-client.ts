@@ -70,11 +70,11 @@ async function handleResponse<T>(response: Response, defaultErrorMessage: string
   return response.json() as Promise<T>;
 }
 
-export async function loginAdmin(email: string, password: string): Promise<void> {
+export async function loginAdmin(email: string, password: string, turnstileToken: string): Promise<void> {
   const response = await fetch("/api/admin/session", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, turnstileToken }),
   });
   await handleResponse<unknown>(response, "No se pudo iniciar sesión.");
 }
