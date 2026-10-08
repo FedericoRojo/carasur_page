@@ -168,6 +168,7 @@ export function ImageGallery({
                       : "(min-width: 768px) 33vw, 50vw"
                   }
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  unoptimized
                 />
                 {withLightbox && (
                   <span className="absolute inset-0 flex items-center justify-center bg-ink/0 transition-colors duration-300 group-hover:bg-ink/20">
@@ -278,6 +279,7 @@ export function ImageGallery({
                   sizes="90vw"
                   className="object-contain"
                   priority
+                  unoptimized
                 />
               </div>
             </div>

@@ -106,6 +106,25 @@ export const cotizadorSettings = sqliteTable("cotizador_settings", {
   ...timestamps,
 });
 
+/** Fotos de obras y planos de referencia de la landing. `kind` separa las dos galerías. */
+export const galleryItems = sqliteTable(
+  "gallery_items",
+  {
+    id: text("id").primaryKey(),
+    kind: text("kind", { enum: ["obra", "plano"] }).notNull(),
+    title: text("title"),
+    description: text("description"),
+    areaM2: real("area_m2"),
+    photoKey: text("photo_key").notNull(),
+    sortOrder: integer("sort_order").notNull(),
+    active: integer("active", { mode: "boolean" }).notNull().default(true),
+    ...timestamps,
+  },
+  (table) => ({
+    kindOrderIndex: index("gallery_items_kind_active_order_idx").on(table.kind, table.active, table.sortOrder),
+  }),
+);
+
 export const catalogSchema = {
   lines,
   characteristics,
@@ -114,4 +133,5 @@ export const catalogSchema = {
   extras,
   lineExtras,
   cotizadorSettings,
+  galleryItems,
 };

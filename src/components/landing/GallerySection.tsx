@@ -3,15 +3,12 @@ import { ImageGallery } from "@/components/ui/ImageGallery";
 import { InstagramIcon } from "@/components/ui/InstagramIcon";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { siteConfig } from "@/config/site";
-import { getGalleryImages } from "@/data/gallery";
-
+import type { GalleryItem } from "@/types/gallery";
 
 const { handle, url: profileUrl } = siteConfig.instagram;
 
-/** Galería de obras. Por ahora con imágenes mockeadas (hasta 6). */
-export async function GallerySection() {
-  const images = await getGalleryImages(6);
-
+/** Galería de obras: muestra 6 y el resto con "Ver más". */
+export function GallerySection({ images }: { images: GalleryItem[] }) {
   const instagramLink = (
     <a
       href={profileUrl}

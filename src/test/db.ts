@@ -12,6 +12,7 @@ export async function resetCatalog(): Promise<void> {
     env.DB.prepare("DELETE FROM characteristics"),
     env.DB.prepare("DELETE FROM lines"),
     env.DB.prepare("DELETE FROM extras"),
+    env.DB.prepare("DELETE FROM gallery_items"),
   ]);
   await seedCatalogDatabase();
 }

@@ -1,4 +1,5 @@
 // Sin dependencias de Cloudflare ni alias `@/`: lo importa también scripts/generate-seed-sql.mjs (Node).
+import { gallerySeed } from "../data/gallery-seed.ts";
 import { seedCatalog } from "../data/seed.ts";
 
 export interface SeedStatement {
@@ -46,5 +47,9 @@ export function buildSeedStatements(now: string = new Date().toISOString()): See
       sql: "INSERT OR IGNORE INTO cotizador_settings (id, default_line_id, min_value, increment, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
       params: ["default", seedCatalog.defaultLineId, seedCatalog.surfaceConfig.minValue, seedCatalog.surfaceConfig.increment, now, now],
     },
+    ...gallerySeed.map((item, index) => ({
+      sql: "INSERT OR IGNORE INTO gallery_items (id, kind, title, description, area_m2, photo_key, sort_order, active, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)",
+      params: [item.id, item.kind, item.title, item.description, item.areaM2, item.photoKey, index, now, now],
+    })),
   ];
 }

@@ -44,7 +44,7 @@ export async function sweepOrphanedImages(
   if (stale.length === 0) return 0;
 
   const { results } = await bindings.DB.prepare(
-    "SELECT photo_key FROM lines UNION SELECT photo_key FROM feature_options UNION SELECT photo_key FROM extras",
+    "SELECT photo_key FROM lines UNION SELECT photo_key FROM feature_options UNION SELECT photo_key FROM extras UNION SELECT photo_key FROM gallery_items",
   ).all<{ photo_key: string | null }>();
   const referenced = new Set(results.map((row) => row.photo_key));
 

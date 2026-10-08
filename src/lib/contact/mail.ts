@@ -22,7 +22,7 @@ export function getMailTransport(): MailTransport | null {
   const from = process.env.MAIL_FROM;
   if (!apiKey || !from) return null;
 
-  return { apiKey, from, to: siteConfig.contact.inquiryEmail };
+  return { apiKey, from, to: process.env.MAIL_TO?.trim() || siteConfig.contact.inquiryEmail };
 }
 
 export interface SendResult {

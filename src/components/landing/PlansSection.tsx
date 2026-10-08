@@ -1,9 +1,9 @@
 import { ImageGallery } from "@/components/ui/ImageGallery";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { getFloorPlanItems } from "@/data/plans";
+import type { GalleryItem } from "@/types/gallery";
 
-export function PlansSection() {
-  const items = getFloorPlanItems();
+export function PlansSection({ items }: { items: GalleryItem[] }) {
+  if (items.length === 0) return null;
 
   return (
     <section id="planos" className="bg-background scroll-mt-4">

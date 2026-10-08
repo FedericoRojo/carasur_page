@@ -68,7 +68,9 @@ export function ImageField({
       <p className="text-xs text-on-surface-variant">
         {file?.name ??
           hint ??
-          (currentUrl ? "Conservá la imagen actual o seleccioná una nueva." : "JPG, PNG o WebP de hasta 5 MB.")}
+          (currentUrl
+            ? "Conservá la imagen actual o seleccioná una nueva."
+            : "JPG, PNG o WebP. Se optimiza automáticamente al guardar.")}
       </p>
       {shownUrl && (
         <Image

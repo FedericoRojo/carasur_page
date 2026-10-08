@@ -10,6 +10,8 @@ const NAV_ITEMS = [
   { href: "/admin/lineas", label: "Líneas", icon: "view_list" },
   { href: "/admin/caracteristicas", label: "Características", icon: "tune" },
   { href: "/admin/extras", label: "Extras", icon: "add_circle" },
+  { href: "/admin/obras", label: "Galería de obras", icon: "photo_library" },
+  { href: "/admin/planos", label: "Planos", icon: "architecture" },
   { href: "/admin/configuracion", label: "Configuración", icon: "settings" },
 ];
 

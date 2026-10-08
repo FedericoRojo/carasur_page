@@ -11,6 +11,9 @@ import { POST as postCharacteristic } from "./characteristics/route";
 import { PATCH as patchCharacteristic, PUT as putCharacteristic } from "./characteristics/[id]/route";
 import { POST as postExtra } from "./extras/route";
 import { PATCH as patchExtra, PUT as putExtra } from "./extras/[id]/route";
+import { GET as getGallery, POST as postGallery } from "./gallery/route";
+import { DELETE as deleteGallery, PATCH as patchGallery, PUT as putGallery } from "./gallery/[id]/route";
+import { PUT as putGalleryOrder } from "./gallery/order/route";
 import { POST as postLine } from "./lines/route";
 import { PATCH as patchLine, PUT as putLine } from "./lines/[id]/route";
 import { PUT as putRelations } from "./lines/[id]/relations/route";
@@ -138,8 +141,14 @@ describe("autenticación y autorización", () => {
     calls.push(patchExtra(await anon("PATCH", { active: false }), params(seedCatalog.extras[0].id)));
     calls.push(putSettings(await anon("PUT")));
     calls.push(postUpload(await anon("POST")));
+    calls.push(postGallery(await anon("POST", { kind: "obra" })));
+    calls.push(putGallery(await anon("PUT"), params("plano-refugio")));
+    calls.push(patchGallery(await anon("PATCH", { active: false }), params("plano-refugio")));
+    calls.push(deleteGallery(await anon("DELETE"), params("plano-refugio")));
+    calls.push(putGalleryOrder(await anon("PUT", { kind: "plano", ids: [] })));
 
     for (const response of await Promise.all(calls)) expect(response.status).toBe(401);
+    expect((await env.DB.prepare("SELECT active FROM gallery_items WHERE id = 'plano-refugio'").first<{ active: number }>())!.active).toBe(1);
 
     const inactive = await env.DB.prepare(
       "SELECT (SELECT COUNT(*) FROM lines WHERE active = 0) + (SELECT COUNT(*) FROM characteristics WHERE active = 0) + (SELECT COUNT(*) FROM feature_options WHERE active = 0) + (SELECT COUNT(*) FROM extras WHERE active = 0) AS n",
@@ -301,6 +310,37 @@ describe("CRUD vía API", () => {
     const settings = await putSettings(await request("PUT", { minValue: 35 }));
     expect(await settings.json()).toMatchObject({ minValue: 35 });
     expect((await putSettings(await request("PUT", { minValue: -1 }))).status).toBe(400);
+  });
+});
+
+describe("galerías vía API", () => {
+  it("lista por tipo, crea, oculta, reordena y borra", async () => {
+    const galleryRequest = async (method: string, body?: unknown, query = "") =>
+      new NextRequest(`http://localhost/api/admin/gallery${query}`, {
+        method,
+        headers: { "content-type": "application/json", "cf-access-jwt-assertion": await token() },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+
+    expect((await getGallery(await galleryRequest("GET", undefined, "?kind=otra"))).status).toBe(400);
+    const listed = (await (await getGallery(await galleryRequest("GET", undefined, "?kind=plano"))).json()) as Array<{ id: string }>;
+    expect(listed.length).toBeGreaterThan(1);
+
+    const key = "catalog/00000000-0000-4000-8000-0000000000aa.png";
+    await env.BUCKET!.put(key, new Uint8Array([1]));
+    const created = await postGallery(await galleryRequest("POST", { kind: "obra", photoKey: key, active: true }));
+    expect(created.status).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+
+    expect(await (await patchGallery(await request("PATCH", { active: false }), params(id))).json()).toMatchObject({ active: false });
+    expect((await putGallery(await request("PUT", { title: "Editada", active: true }), params(id))).status).toBe(200);
+
+    const reversed = listed.map((item) => item.id).reverse();
+    expect((await putGalleryOrder(await request("PUT", { kind: "plano", ids: reversed }))).status).toBe(200);
+
+    expect((await deleteGallery(await request("DELETE"), params(id))).status).toBe(204);
+    expect((await deleteGallery(await request("DELETE"), params(id))).status).toBe(404);
+    expect((await env.BUCKET!.list()).objects).toHaveLength(0);
   });
 });
 
