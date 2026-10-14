@@ -13,7 +13,7 @@ import {
   updateGalleryItem,
 } from "@/services/gallery-service";
 import { ORPHAN_GRACE_MS, sweepOrphanedImages } from "@/services/media-service";
-import { emptyBucket, resetCatalog } from "@/test/db";
+import { emptyBucket, resetCatalog, seedGalleryFixtures } from "@/test/db";
 
 let counter = 0;
 async function storedKey(): Promise<string> {
@@ -27,15 +27,16 @@ const bucketKeys = async () => (await env.BUCKET!.list()).objects.map((object) =
 
 beforeEach(async () => {
   await resetCatalog();
+  await seedGalleryFixtures();
   await emptyBucket();
 });
 
 describe("datos iniciales", () => {
-  it("el seed carga las galerías y la landing las lee de D1 en orden", async () => {
-    const plans = await getFloorPlanItems();
-    expect(plans.map((item) => item.id)).toEqual(gallerySeed.filter((item) => item.kind === "plano").map((item) => item.id));
-    expect(plans[0]).toMatchObject({ imageUrl: "/planos/20m2.png", title: "Refugio", meta: "20 m²" });
-    expect((await getWorkPhotos()).map((item) => item.id)).toEqual(["obra-casa"]);
+  it("las galerías arrancan vacías: se cargan desde el admin", async () => {
+    await resetCatalog(); // sin los fixtures
+    expect(gallerySeed).toEqual([]);
+    expect(await getFloorPlanItems()).toEqual([]);
+    expect(await getWorkPhotos()).toEqual([]);
   });
 });
 
@@ -89,7 +90,7 @@ describe("límite de cantidad", () => {
   it("rechaza con 409 al superar el máximo de la galería, sin dejar la fila", async () => {
     const statements = Array.from({ length: GALLERY_LIMITS.obra - 1 }, (_, index) =>
       env.DB.prepare(
-        "INSERT INTO gallery_items (id, kind, photo_key, sort_order, active, created_at, updated_at) VALUES (?, 'obra', '/casa.png', ?, 1, 'x', 'x')",
+        "INSERT INTO gallery_items (id, kind, photo_key, sort_order, active, created_at, updated_at) VALUES (?, 'obra', 'catalog/existente.webp', ?, 1, 'x', 'x')",
       ).bind(`obra-${index}`, index + 1),
     );
     await env.DB.batch(statements);

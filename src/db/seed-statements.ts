@@ -17,7 +17,7 @@ export function buildSeedStatements(now: string = new Date().toISOString()): See
   return [
     ...seedCatalog.lines.map((line) => ({
       sql: "INSERT OR IGNORE INTO lines (id, name, slug, price_per_m2, photo_key, description, active, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      params: [line.id, line.name, line.slug, line.pricePerDimension, line.photo, line.description, flag(line.active), now, now],
+      params: [line.id, line.name, line.slug, line.pricePerDimension, line.photo ?? null, line.description, flag(line.active), now, now],
     })),
     ...seedCatalog.characteristics.map((item) => ({
       sql: "INSERT OR IGNORE INTO characteristics (id, title, description, active, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",

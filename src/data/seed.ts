@@ -5,12 +5,6 @@ import type { Catalog } from "@/lib/cotizador/types";
  * En runtime el catálogo se lee siempre desde D1: editar este archivo no cambia un sitio ya sembrado.
  */
 
-/** Foto provisoria compartida por todas las líneas hasta tener una propia para cada una. */
-const LINE_PHOTO = "/casa.png";
-
-/** Foto de prueba para ver cómo se renderizan las opciones con imagen en Personalización. */
-const OPTION_PHOTO = "/casa.png";
-
 export const seedCatalog: Catalog = {
   defaultLineId: "premium",
 
@@ -20,7 +14,6 @@ export const seedCatalog: Catalog = {
       name: "Essence",
       slug: "essence",
       pricePerDimension: 1050,
-      photo: LINE_PHOTO,
       description: "",
       active: true,
     },
@@ -29,7 +22,6 @@ export const seedCatalog: Catalog = {
       name: "Select",
       slug: "select",
       pricePerDimension: 1250,
-      photo: LINE_PHOTO,
       description:
         "",
       active: true,
@@ -39,7 +31,6 @@ export const seedCatalog: Catalog = {
       name: "Premium",
       slug: "premium",
       pricePerDimension: 1500,
-      photo: LINE_PHOTO,
       description: "",
       active: true,
     },
@@ -58,7 +49,6 @@ export const seedCatalog: Catalog = {
       id: "piso-ceramico",
       characteristicId: "piso",
       title: "Piso Cerámico",
-      photo: OPTION_PHOTO,
       description: "Piso cerámico estándar.",
       active: true,
     },
@@ -66,7 +56,6 @@ export const seedCatalog: Catalog = {
       id: "piso-porcelanato",
       characteristicId: "piso",
       title: "Piso Porcelanato",
-      photo: OPTION_PHOTO,
       description: "Reemplaza el cerámico tradicional por porcelanato rectificado de gran formato.",
       active: true,
     },

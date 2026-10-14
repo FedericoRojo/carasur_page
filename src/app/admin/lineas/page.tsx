@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Icon } from "@/components/ui/Icon";
 import { fetchAdminCatalog } from "@/lib/admin/api-client";
 import type { Line } from "@/lib/cotizador/types";
 
@@ -51,14 +52,21 @@ export default function LineasPage() {
         <div className="space-y-4">
           {lines.map((line) => (
             <Card key={line.id} className="flex flex-col gap-5 p-4 sm:flex-row sm:items-center sm:p-5">
-              <Image
-                src={line.photo}
-                alt=""
-                width={128}
-                height={88}
-                className="h-24 w-full rounded-lg object-cover sm:h-20 sm:w-32"
-                unoptimized
-              />
+              {line.photo ? (
+                <Image
+                  src={line.photo}
+                  alt=""
+                  width={128}
+                  height={88}
+                  className="h-24 w-full rounded-lg object-cover sm:h-20 sm:w-32"
+                  unoptimized
+                />
+              ) : (
+                <div className="flex h-24 w-full shrink-0 flex-col items-center justify-center gap-1 rounded-lg bg-surface-container text-xs text-on-surface-variant sm:h-20 sm:w-32">
+                  <Icon name="add_photo_alternate" className="text-2xl" />
+                  Sin foto
+                </div>
+              )}
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-3">
                   <h3 className="font-headline-sm text-xl font-semibold text-ink">{line.name}</h3>

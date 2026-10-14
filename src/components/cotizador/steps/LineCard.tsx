@@ -17,24 +17,29 @@ interface LineCardProps {
 /**
  * Tarjeta de línea: foto grande con el nombre. Al pasar el mouse (o con foco de teclado)
  * se superpone el detalle: descripción, precio por m² y equipamiento de serie.
+ * Sin foto, la tarjeta se achica y muestra el nombre y el detalle directamente.
  */
 export function LineCard({ line, includedItems, selected, onSelect }: LineCardProps) {
+  const hasPhoto = Boolean(line.photo);
   return (
     <button
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
       className={cn(
-        "group relative text-left bg-surface-container-lowest rounded-xl overflow-hidden cursor-pointer transition-all flex flex-col h-full focus-visible:outline-none",
+        "group relative text-left rounded-xl overflow-hidden cursor-pointer transition-all flex flex-col h-full focus-visible:outline-none",
+        hasPhoto ? "bg-surface-container-lowest" : "bg-ink",
         selected ? "ring-4 ring-primary" : "ring-1 ring-outline-variant/60 hover:ring-2 hover:ring-primary",
       )}
     >
-      <div className="relative h-56 md:h-auto md:flex-1 md:min-h-64 bg-surface-container">
-        <Image src={line.photo} alt={`Línea ${line.name}`} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" unoptimized />
-        <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/80 via-ink/30 to-transparent px-5 pt-12 pb-4 transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0">
-          <h3 className="font-headline-sm text-2xl font-bold uppercase text-surface-container-lowest">{line.name}</h3>
+      {line.photo && (
+        <div className="relative h-56 md:h-auto md:flex-1 md:min-h-64 bg-surface-container">
+          <Image src={line.photo} alt={`Línea ${line.name}`} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" unoptimized />
+          <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/80 via-ink/30 to-transparent px-5 pt-12 pb-4 transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0">
+            <h3 className="font-headline-sm text-2xl font-bold uppercase text-surface-container-lowest">{line.name}</h3>
+          </div>
         </div>
-      </div>
+      )}
 
       {selected && (
         // Sin relleno: el aro y el check leen como un recorte real sobre la foto.
@@ -45,19 +50,26 @@ export function LineCard({ line, includedItems, selected, onSelect }: LineCardPr
 
       <div
         className={cn(
-          "absolute inset-0 p-4 flex flex-col gap-2 overflow-y-auto bg-ink/70 backdrop-blur-[2px]",
-          "opacity-0 translate-y-2 transition-all duration-300",
-          "group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0",
+          "p-4 flex flex-col gap-2",
+          hasPhoto && "absolute inset-0 overflow-y-auto bg-ink/70 backdrop-blur-[2px]",
+          hasPhoto && "opacity-0 translate-y-2 transition-all duration-300",
+          hasPhoto &&
+            "group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0",
           // En pantallas táctiles (sin hover) el detalle queda fijo debajo de la foto.
-          "[@media(hover:none)]:static [@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:bg-ink",
+          hasPhoto &&
+            "[@media(hover:none)]:static [@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:bg-ink",
         )}
       >
-        <span
-          aria-hidden="true"
-          className="font-headline-sm text-xl font-bold text-surface-container-lowest uppercase [@media(hover:none)]:hidden"
-        >
-          {line.name}
-        </span>
+        {hasPhoto ? (
+          <span
+            aria-hidden="true"
+            className="font-headline-sm text-xl font-bold text-surface-container-lowest uppercase [@media(hover:none)]:hidden"
+          >
+            {line.name}
+          </span>
+        ) : (
+          <h3 className="font-headline-sm text-2xl font-bold uppercase text-surface-container-lowest pr-10">{line.name}</h3>
+        )}
         <p className="text-xs text-surface-container-lowest/85 leading-relaxed">{line.description}</p>
         <LinePrice line={line} />
         <div>

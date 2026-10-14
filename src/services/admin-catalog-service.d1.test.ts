@@ -62,7 +62,7 @@ describe("líneas", () => {
     expect(first.slug).toBe("linea-nueva");
     expect(second.slug).toBe("linea-nueva-2");
     expect(first.id).toMatch(/^line-/);
-    expect(first.photo).toBe("/casa.png"); // sin photoKey la UI usa la imagen provisoria
+    expect(first.photo).toBeUndefined(); // sin photoKey la card se muestra sin foto
   });
 
   it("el slug no cambia al renombrar y el id es inmutable", async () => {
@@ -387,7 +387,7 @@ describe("imágenes (photoKey) y R2", () => {
     expect(await bucketKeys()).toEqual([KEY_B]);
 
     const removed = await updateLine(created.id, { ...lineInput, photoKey: null });
-    expect(removed.photo).toBe("/casa.png");
+    expect(removed.photo).toBeUndefined();
     expect(await bucketKeys()).toEqual([]);
   });
 
@@ -417,13 +417,4 @@ describe("imágenes (photoKey) y R2", () => {
     expect(extra.photo).toContain(KEY_B);
   });
 
-  it("conserva el valor legacy del seed (/casa.png) sin tocar R2", async () => {
-    const option = seedCatalog.options.find((o) => o.photo === "/casa.png")!;
-    const updated = await updateOption(option.id, {
-      title: option.title,
-      description: option.description,
-      active: option.active,
-    });
-    expect(updated.photo).toBe("/casa.png");
-  });
 });

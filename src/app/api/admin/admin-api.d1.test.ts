@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ADMIN_SESSION_COOKIE } from "@/auth/admin";
 import { seedCatalog } from "@/data/seed";
-import { emptyBucket, resetCatalog } from "@/test/db";
+import { emptyBucket, resetCatalog, seedGalleryFixtures } from "@/test/db";
 
 import { GET as getCatalog } from "./catalog/route";
 import { POST as postCharacteristic } from "./characteristics/route";
@@ -54,6 +54,7 @@ const params = (id: string) => ({ params: Promise.resolve({ id }) });
 
 beforeEach(async () => {
   await resetCatalog();
+  await seedGalleryFixtures();
   await emptyBucket();
 });
 

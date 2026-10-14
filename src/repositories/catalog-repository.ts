@@ -125,7 +125,7 @@ export class CatalogRepository {
       name: row.name,
       slug: row.slug,
       pricePerDimension: row.pricePerM2,
-      photo: this.publicPhoto(row.photoKey),
+      photo: row.photoKey ? this.publicPhoto(row.photoKey) : undefined,
       description: row.description,
       active: row.active,
     };
@@ -166,8 +166,7 @@ export class CatalogRepository {
     };
   }
 
-  private publicPhoto(key: string | null): string {
-    if (!key) return "/casa.png";
+  private publicPhoto(key: string): string {
     if (/^https?:\/\//.test(key) || key.startsWith("/")) return key;
     return `${this.options.publicR2Url?.replace(/\/$/, "") ?? ""}/${key}`;
   }

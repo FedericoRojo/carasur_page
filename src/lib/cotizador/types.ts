@@ -13,7 +13,7 @@ export interface Line {
   slug: string;
   /** Precio en USD por m². `null` = la línea se presupuesta a medida. */
   pricePerDimension: number | null;
-  photo: string;
+  photo?: string;
   description: string | null;
   active: boolean;
 }

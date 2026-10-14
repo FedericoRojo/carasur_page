@@ -45,24 +45,32 @@ interface LineCardProps {
 function LineCard({ line, includedItems, minArea }: LineCardProps) {
   return (
     <Card className="group overflow-hidden flex flex-col transition-shadow hover:shadow-lg">
-      <div className="relative h-56 bg-surface-container">
-        <Image
-          src={line.photo}
-          alt={`Línea ${line.name}`}
-          fill
-          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-          unoptimized
-        />
-        {line.pricePerDimension !== null && (
-          <span className="absolute top-3 left-3 rounded-full bg-sage-container text-sage px-2.5 py-1 text-[11px] font-bold">
-            {formatUsd(line.pricePerDimension)} / m²
-          </span>
-        )}
-      </div>
+      {line.photo && (
+        <div className="relative h-56 bg-surface-container">
+          <Image
+            src={line.photo}
+            alt={`Línea ${line.name}`}
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            unoptimized
+          />
+          {line.pricePerDimension !== null && (
+            <span className="absolute top-3 left-3 rounded-full bg-sage-container text-sage px-2.5 py-1 text-[11px] font-bold">
+              {formatUsd(line.pricePerDimension)} / m²
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="flex-1 flex flex-col gap-4 p-5">
         <div className="flex flex-col gap-2">
+          {/* Sin foto, el precio por m² va arriba del nombre en vez de sobre la imagen. */}
+          {!line.photo && line.pricePerDimension !== null && (
+            <span className="self-start rounded-full bg-sage-container text-sage px-2.5 py-1 text-[11px] font-bold">
+              {formatUsd(line.pricePerDimension)} / m²
+            </span>
+          )}
           <h3 className="font-headline-sm text-xl font-bold uppercase text-ink">{line.name}</h3>
           {line.description && <p className="text-sm text-on-surface-variant">{line.description}</p>}
         </div>
