@@ -1,11 +1,8 @@
 export const siteConfig = {
   brand: "CARASUR",
   legalName: "Cara Sur Modular",
-  /**
-   * URL pública del sitio, sin barra final. Cambiarla al conectar el dominio propio: la usan
-   * los metadatos (Open Graph), el sitemap y robots.txt.
-   */
-  url: "https://carasur-page.carasur-admin.workers.dev",
+  /** URL pública del sitio, sin barra final: la usan los metadatos (Open Graph), el sitemap y robots.txt. */
+  url: "https://carasurmodular.com",
   contact: {
     email: "info@carasurmodular.com",
     /** Destino de las consultas que llegan desde el formulario del cotizador. */

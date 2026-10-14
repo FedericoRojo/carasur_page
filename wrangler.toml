@@ -1,7 +1,18 @@
 name = "carasur-page"
+# Cuenta de Cloudflare del cliente (Carasurmodular@gmail.com).
+account_id = "83041cc23907c20b42686a3e7597d939"
 compatibility_date = "2026-10-01"
 compatibility_flags = ["nodejs_compat"]
 main = ".open-next/worker.js"
+
+# El sitio se sirve solo desde el dominio propio. `www` redirige a la raíz (ver `redirects` en
+# next.config.ts). Cloudflare crea los registros DNS y los certificados de los Custom Domains.
+routes = [
+  { pattern = "carasurmodular.com", custom_domain = true },
+  { pattern = "www.carasurmodular.com", custom_domain = true },
+]
+workers_dev = false
+preview_urls = false
 
 [assets]
 directory = ".open-next/assets"
@@ -14,7 +25,7 @@ service = "carasur-page"
 [[d1_databases]]
 binding = "DB"
 database_name = "carasur-catalog"
-database_id = "9220c2df-decf-494d-9bf9-b54c773a68b7"
+database_id = "7cada593-319c-4e8c-9529-1de5db7f0536"
 migrations_dir = "src/db/migrations"
 
 [[r2_buckets]]
@@ -22,9 +33,10 @@ binding = "BUCKET"
 bucket_name = "carasur-images"
 
 [vars]
-PUBLIC_R2_URL = "https://pub-9bbc0b85be094c1d95c1c121aa337c5d.r2.dev"
+# Custom Domain del bucket R2 (`wrangler r2 bucket domain add`).
+PUBLIC_R2_URL = "https://imagenes.carasurmodular.com"
 # Único admin del panel. ADMIN_PASSWORD y SESSION_SECRET son secrets: `wrangler secret put <NOMBRE>`
 # (en local van en `.dev.vars`).
 ADMIN_EMAIL = "admin@carasur.com"
 MAIL_FROM = "Cara Sur <onboarding@resend.dev>"
-MAIL_TO = "fabrigonzalez171@gmail.com"
+# Sin MAIL_TO las consultas van a `siteConfig.contact.inquiryEmail` (src/config/site.ts).

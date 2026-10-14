@@ -15,7 +15,7 @@ const ENFORCE_CSP = true;
  * Dominios desde los que se cargan imágenes: el bucket público de R2 (`PUBLIC_R2_URL` en
  * wrangler.toml). Al conectar un dominio propio para las imágenes, agregarlo acá.
  */
-const IMAGE_HOSTS = ["https://pub-9bbc0b85be094c1d95c1c121aa337c5d.r2.dev"];
+const IMAGE_HOSTS = ["https://imagenes.carasurmodular.com"];
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -49,6 +49,17 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // `www` también apunta al Worker (Custom Domain en wrangler.toml): se redirige a la raíz.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.carasurmodular.com" }],
+        destination: "https://carasurmodular.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   // Si el admin sube fotos a un storage externo, agregar su dominio en `images.remotePatterns`.
   async headers() {
     // Los archivos estáticos (JS, CSS, imágenes de /public) los sirve Cloudflare sin pasar por
