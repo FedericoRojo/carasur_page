@@ -8,15 +8,13 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Icon } from "./Icon";
 
-type ButtonVariant = "primary" | "outline" | "whatsapp";
+type ButtonVariant = "primary" | "outline";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
     "bg-primary font-label-caps text-label-caps uppercase tracking-[0.15em] hover:bg-primary-hover",
   outline:
     "border border-outline text-on-surface-variant font-body-md text-sm font-medium hover:bg-surface-container",
-  whatsapp:
-    "bg-whatsapp text-surface-container-lowest font-label-caps text-label-caps uppercase tracking-[0.15em] hover:bg-whatsapp-hover",
 };
 
 const KNOCKOUT_CLASSES: Partial<Record<ButtonVariant, string>> = {

@@ -1,3 +1,4 @@
+import { siteConfig } from "@/config/site";
 import { TURNSTILE_ACTIONS } from "@/config/turnstile";
 import { getCotizadorCatalog } from "@/data/catalog";
 import { getMailTransport, sendContactEmail } from "@/lib/contact/mail";
@@ -7,6 +8,9 @@ import { parseCotizadorState } from "@/lib/cotizador/parse-state";
 import { calculateQuote } from "@/lib/cotizador/pricing";
 import { findLine } from "@/lib/cotizador/selectors";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+
+/** Alternativa que se ofrece cuando la consulta no se puede enviar. */
+const WRITE_TO_US = `Escribinos a ${siteConfig.contact.email}.`;
 
 /**
  * Consulta de la página `/consulta`. El cliente manda sus datos de contacto y el estado
@@ -35,7 +39,7 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (turnstile === "unavailable") {
     return Response.json(
-      { message: "No pudimos procesar la consulta en este momento. Escribinos por WhatsApp.", errors: {} },
+      { message: `No pudimos procesar la consulta en este momento. ${WRITE_TO_US}`, errors: {} },
       { status: 503 },
     );
   }
@@ -48,7 +52,7 @@ export async function POST(request: Request): Promise<Response> {
     catalog = await getCotizadorCatalog();
   } catch (error) {
     console.error("[contacto] No se pudo leer el catálogo de D1.", error);
-    return Response.json({ message: "No pudimos procesar la consulta en este momento. Escribinos por WhatsApp." }, { status: 503 });
+    return Response.json({ message: `No pudimos procesar la consulta en este momento. ${WRITE_TO_US}` }, { status: 503 });
   }
   try {
     findLine(catalog, state.lineId);
@@ -60,7 +64,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!transport) {
     console.error("[contacto] Falta RESEND_API_KEY o MAIL_FROM: no se puede enviar la consulta.");
     return Response.json(
-      { message: "El envío de consultas no está disponible en este momento. Escribinos por WhatsApp." },
+      { message: `El envío de consultas no está disponible en este momento. ${WRITE_TO_US}` },
       { status: 503 },
     );
   }

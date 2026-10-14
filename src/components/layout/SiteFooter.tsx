@@ -4,7 +4,6 @@ import { BrandLogo } from "./BrandLogo";
 
 const CONTACT_LINKS = [
   { icon: "mail", href: `mailto:${siteConfig.contact.email}`, label: siteConfig.contact.email },
-  { icon: "call", href: siteConfig.contact.phoneHref, label: siteConfig.contact.phoneDisplay },
 ];
 
 export function SiteFooter() {
