@@ -39,6 +39,4 @@ PUBLIC_R2_URL = "https://imagenes.carasurmodular.com"
 # (en local van en `.dev.vars`).
 ADMIN_EMAIL = "admin@carasur.com"
 MAIL_FROM = "Carasur Cotizaciones <consultas@carasurmodular.com>"
-# TEMPORAL, para probar el envío: sacar esta línea para que las consultas vayan a
-# `siteConfig.contact.inquiryEmail` (src/config/site.ts), que es carasurmodular@gmail.com.
-MAIL_TO = "fabrigonzalez171@gmail.com"
+# Sin MAIL_TO las consultas van a `siteConfig.contact.inquiryEmail` (src/config/site.ts).
