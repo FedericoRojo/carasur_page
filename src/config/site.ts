@@ -9,7 +9,7 @@ export const siteConfig = {
     inquiryEmail: "carasurmodular@gmail.com",
   },
   instagram: {
-    handle: "carasur",
+    handle: "carasurmodular",
     url: "https://www.instagram.com/carasurmodular",
   },
 } as const;

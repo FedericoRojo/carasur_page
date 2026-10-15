@@ -38,5 +38,7 @@ PUBLIC_R2_URL = "https://imagenes.carasurmodular.com"
 # Único admin del panel. ADMIN_PASSWORD y SESSION_SECRET son secrets: `wrangler secret put <NOMBRE>`
 # (en local van en `.dev.vars`).
 ADMIN_EMAIL = "admin@carasur.com"
-MAIL_FROM = "Cara Sur <onboarding@resend.dev>"
-# Sin MAIL_TO las consultas van a `siteConfig.contact.inquiryEmail` (src/config/site.ts).
+MAIL_FROM = "Carasur Cotizaciones <consultas@carasurmodular.com>"
+# TEMPORAL, para probar el envío: sacar esta línea para que las consultas vayan a
+# `siteConfig.contact.inquiryEmail` (src/config/site.ts), que es carasurmodular@gmail.com.
+MAIL_TO = "fabrigonzalez171@gmail.com"
