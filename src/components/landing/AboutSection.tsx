@@ -15,7 +15,7 @@ const FEATURES: FeatureItem[] = [
     number: "1",
     title: "Dimensiones y Transporte",
     description:
-      "Fabricación a medida sin contenedores marítimos, con ancho óptimo de 3,20 m para rutas nacionales. Largos adaptables de 3, 6, 9 y 12 m, acoplables entre sí.",
+      "Fabricamos a medida, sin contenedores marítimos. Nuestros módulos tienen 3,20 m de ancho (frente a los 2,44 m de un contenedor), la medida óptima para circular por rutas nacionales. Largos de 3, 6, 9 y 12 m, que se pueden unir para lograr más superficie.",
     highlight: "",
     icon: "straighten",
   },
@@ -23,7 +23,7 @@ const FEATURES: FeatureItem[] = [
     number: "2",
     title: "Pisos y Plateas",
     description:
-      "Contrapisos de 10 cm de hormigón alivianado sobre chapa acanalada soldada a la estructura. Aporta aislación, insonorización y protección de las instalaciones sanitarias.",
+      "Contrapiso de 10 cm de hormigón alivianado sobre chapa soldada a la estructura. Es más térmico, elimina el ruido hueco al caminar y protege las cañerías, que quedan dentro del hormigón.",
     highlight: "",
     icon: "layers",
   },
@@ -39,7 +39,7 @@ const FEATURES: FeatureItem[] = [
     number: "4",
     title: "Esquema Constructivo",
     description:
-      "Estructuras diseñadas para paredes, techos y pisos, con 10 cm de celulosa proyectada y 10 cm de hormigón alivianado en contrapisos.",
+      "Pared completa: siding LP sin mantenimiento, barrera hidrófuga, OSB estructural, 10 cm de celulosa y MDF interior. Techo con chapa sinusoidal, barrera hidrófuga y 10 cm de celulosa.",
     highlight: "",
     icon: "construction",
   },
@@ -54,22 +54,20 @@ export function AboutSection() {
           <SectionHeader title="Sobre nosotros" as="h1" />
           <div className="flex flex-col gap-4 text-body-md text-on-surface-variant">
             <p>
-              En <span className="text-primary-strong font-bold">CARA SUR</span> buscamos estar a la vanguardia de la
-              construcción modular, por eso trabajamos con los más altos estándares de construcción.
+              En <span className="text-primary-strong font-bold">CARA SUR</span> trabajamos para estar a la vanguardia
+              de la construcción modular, con los más altos estándares de calidad.
             </p>
             <p>
-              Nuestros módulos cuentan con una estructura metálica de hierro estructural de 100x100 de 3,2mm
-              de espesor, en piso, paredes y techo. Esta estructura nos garantiza la transportabilidad, izaje
-              e instalación en cualquier medio.
+              Cada proyecto es único: diseñamos y fabricamos a medida según las necesidades de cada cliente.
+              Adaptamos la superficie, la distribución y las terminaciones para que tu espacio sea exactamente lo
+              que buscás.
             </p>
             <p>
-              Para la estructura de elevación utilizamos el método de construcción Steel Framing ya que es el
-              sistema que mejor se adapta a nuestras necesidades.
+              Cada módulo se fabrica sobre una estructura de hierro de 100x100 mm y 3,2 mm de espesor en piso,
+              paredes y techo. Esto garantiza un transporte, izaje e instalación seguros en cualquier terreno. Para
+              los cerramientos usamos Steel Framing, el sistema que mejor se adapta a nuestra forma de construir.
             </p>
-            <p>
-              El método de construcción se aplica para viviendas, oficinas o unidades sanitarias. La calidad
-              del producto está garantizada en todos los casos.
-            </p>
+            <p>Fabricamos viviendas, oficinas y unidades sanitarias, siempre con la misma calidad.</p>
           </div>
         </div>
 
