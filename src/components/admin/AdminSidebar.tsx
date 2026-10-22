@@ -37,7 +37,7 @@ export function AdminSidebar({ open, onClose }: { open: boolean; onClose: () => 
       )}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex h-screen w-72 -translate-x-full flex-col border-r border-outline-variant/70 bg-surface-container-lowest transition-transform lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-outline-variant/70 bg-surface-container-lowest transition-transform lg:translate-x-0",
           open && "translate-x-0",
         )}
         aria-label="Navegación administrativa"
