@@ -49,6 +49,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // 75 es el default; 90 lo usa la foto de desktop del hero (src/components/landing/Hero.tsx).
+  images: { qualities: [75, 90] },
   // `www` también apunta al Worker (Custom Domain en wrangler.toml): se redirige a la raíz.
   async redirects() {
     return [
