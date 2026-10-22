@@ -84,7 +84,17 @@ function Tagline({ className }: { className?: string }) {
 /** Llena su contenedor (que tiene que ser `relative`): la foto, o el recuadro que marca dónde va. */
 function HeroPhoto({ sizes, placeholderClassName }: { sizes: string; placeholderClassName?: string }) {
   if (HERO_PHOTO) {
-    return <Image src={HERO_PHOTO.src} alt={HERO_PHOTO.alt} fill priority sizes={sizes} className="object-cover" />;
+    // En mobile el recorte se centra en la casa grande (a la derecha de la foto).
+    return (
+      <Image
+        src={HERO_PHOTO.src}
+        alt={HERO_PHOTO.alt}
+        fill
+        priority
+        sizes={sizes}
+        className="object-cover object-[65%_center] lg:object-center"
+      />
+    );
   }
 
   return (
